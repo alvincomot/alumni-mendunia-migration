@@ -412,3 +412,61 @@ UNSLOP         PASS - Tidak ada visual generik, copy samar, atau perubahan dekor
 FINAL          NOT VERIFIED
 ```
 
+---
+
+## RYUX Active Student List and Detail Refinement - 2026-12-02
+
+### Outcome
+
+Halaman daftar murid aktif kini mengikuti struktur referensi Next.js lama: lima ringkasan berbasis data API, pencarian, tabel administrasi lengkap, aksi kontekstual, pagination, serta kartu data untuk mobile. Halaman detail memakai hierarchy dan pola visual yang sama dengan detail alumni untuk identitas, pelatihan/penempatan, dan riwayat perubahan.
+
+Logic daftar murid aktif tidak berubah. Request daftar tetap hanya mengirim `q` dan `page`; ringkasan memakai `/api/dashboard`; detail, penyelesaian pelatihan, penghapusan, form edit, optimistic concurrency, role sekolah/dinas, dan redirect tetap memakai kontrak serta permission yang sudah ada. Filter Kelas/Status pada screenshot lama tidak dibuat karena endpoint Laravel saat ini belum mendukung parameter tersebut.
+
+### Product frame and decisions
+
+- **Actor:** petugas sekolah untuk pengelolaan; Admin/Viewer Dinas untuk pemantauan lintas sekolah.
+- **Job:** memindai kondisi murid, mencari nama, membuka detail, meninjau riwayat, lalu menjalankan aksi yang diizinkan.
+- **Cadence:** pekerjaan administrasi berulang; density dan kemampuan scan diprioritaskan di atas dekorasi.
+- **Kept:** API, query, pagination, role scope, loading/error/empty/permission states, payload mutasi, validasi, dan form edit dua tahap.
+- **Changed:** komposisi visual, kelengkapan kolom, ringkasan resmi, reuse aksi, responsive cards, dan detail cards yang konsisten dengan alumni.
+- **Deliberately omitted:** filter yang belum didukung backend dan pemisahan form edit menjadi dua flow baru; keduanya akan mengubah logic yang diminta tetap.
+
+### State matrix
+
+| Surface | Loading | Empty | Error | Success | Permission |
+|---|---|---|---|---|---|
+| Daftar | skeleton data dan skeleton lima metric | empty state terpusat dengan CTA petugas | retry untuk daftar dan ringkasan | tabel desktop / kartu mobile | aksi mutasi hanya untuk petugas sekolah |
+| Detail | skeleton detail | data tidak tersedia | retry / sesi / akses ditolak | tiga section mengikuti detail alumni | read-only untuk role Dinas |
+| Aksi | tombol mempertahankan ukuran | N/A | pesan API Indonesia di modal | refresh data setelah sukses | komponen tidak dirender tanpa izin |
+
+### Verification
+
+- `npm run lint` - PASS.
+- `npm run build` - PASS, TypeScript dan Vite production build.
+- `npm test` - PASS, 14/14 setelah Vite lokal dijalankan.
+- `node tests/active-student-visual.mjs` - PASS pada 320, 390, 768, dan 1280 px.
+- Tidak ada horizontal page overflow pada daftar maupun detail di empat viewport tersebut.
+- Pada lebar di bawah 768 px tabel diganti kartu; pada desktop tabel lebar memakai scroll internal dan tidak mendorong halaman.
+- Visual screenshot petugas sekolah diperiksa untuk daftar/detail pada 390 dan 1280 px.
+- Full `complete-design-qa.mjs` tetap menemukan isu lama di Monitoring Health 320 px: tiga elemen `<small>` berukuran 11,2 px. Area itu tidak diubah karena berada di luar scope permintaan ini.
+- `ryux scan` tidak tersedia pada workspace, sehingga quality gate Visual QA formal tetap `NOT VERIFIED` walaupun Playwright render, measurement, lint, test, dan build lulus.
+
+### Usability validation plan
+
+Uji dengan tiga petugas sekolah dan dua pengguna Dinas. Tugas: menemukan satu murid, membedakan status pelatihan/penempatan, membuka detail, menjelaskan satu riwayat, serta mengidentifikasi aksi yang tersedia. Ukur task completion, waktu pencarian, salah klik, dan Single Ease Question. Temuan kritis adalah kegagalan menemukan murid/status atau tindakan mutasi yang disalahartikan; temuan tersebut harus diperbaiki sebelum menambah filter baru.
+
+```text
+PRODUCT        PASS - data, scope, endpoint, permission, dan business rule existing dipertahankan - evidence Strong: React target, Laravel API, source Next.js lama, screenshot pengguna
+UX             PASS - hierarchy mendukung scan administrasi dan aksi nyata; kontrol unsupported tidak dipalsukan
+CONTENT        PASS - label memakai istilah domain yang sudah ada dan seluruh angka berasal dari API
+UI             PASS - daftar mengikuti referensi; detail memakai grammar visual detail alumni tanpa pola dekoratif baru
+DESIGN SYSTEM  PASS - reuse DashboardMetricCard, StatusBadge, RequestState, Modal, MobileRecord, dan detail primitives
+ACCESSIBILITY  PASS - semantic heading, caption, header tabel, region, focus modal/editor, target control, dan responsive reading order dipertahankan
+RESPONSIVE     PASS - 320/390/768/1280 diuji; mobile cards dan internal table scroll mencegah page overflow
+EDGE CASES     PASS - loading, empty, search-empty, error/retry, permission, mutation error, dan pagination dipertahankan
+CODE QUALITY   PASS - lint, build, 14 test, dan QA Playwright khusus lulus
+VISUAL QA      NOT VERIFIED - render Playwright lulus tetapi mandatory RYUX scan tidak tersedia
+UNSLOP         PASS - tidak ada fake metric/filter, gradient, glass, blob, random accent, atau card dekoratif tambahan
+FINAL          NOT VERIFIED
+```
+
