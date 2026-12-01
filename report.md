@@ -368,3 +368,47 @@ CODE QUALITY   PASS · lint, TypeScript/Vite build, dan test alignment terarah l
 VISUAL QA      NOT VERIFIED · Playwright render/measurement lulus; mandatory `ryux scan <url>` tidak tersedia
 UNSLOP         PASS · tidak ada elemen visual, warna, radius, icon, animasi, atau data baru
 FINAL          NOT VERIFIED
+
+---
+
+## Indonesian Error Localization - 2026-12-02
+
+### Summary
+
+Seluruh pesan error yang dapat tampil kepada pengguna kini menggunakan bahasa Indonesia. Validasi Laravel diterjemahkan di sumbernya, nama atribut mengikuti istilah Alumni Mendunia, error HTTP umum memiliki respons API Indonesia, dan frontend mempertahankan pesan bisnis spesifik sambil mengganti pesan framework generik.
+
+Zona waktu aplikasi juga diselaraskan ke `Asia/Jakarta` agar rule berbasis `today` tidak menolak tanggal lokal yang sebenarnya masih valid. Tidak ada perubahan struktur, styling, izin, kontrak API, atau business rule penempatan.
+
+### Decision
+
+- **Decision:** gunakan katalog bahasa Laravel dan handler API sebagai sumber utama, dengan fallback frontend untuk respons framework generik.
+- **Options compared:** menerjemahkan pesan pada setiap form; menerjemahkan string setelah diterima frontend; lokalisasi terpusat di backend dengan pengaman frontend.
+- **Evidence:** respons aktual sebelumnya mengirim `The contract end date field must be a date before or equal to today.` dan container memakai locale `en`; respons live setelah perubahan mengirim `Tanggal selesai kontrak tidak boleh melewati hari ini.`
+- **Trade-off:** katalog validasi menambah satu berkas yang harus diperbarui ketika Laravel menambah rule baru, tetapi mencegah duplikasi terjemahan di setiap layar.
+
+### Verification
+
+- `php artisan test` pada `alumni_mendunia_test`: 42 test, 266 assertion lulus.
+- `npm test`: 14 test lulus, termasuk error tanggal kontrak dari browser tanpa mutasi data.
+- `npm run lint`: lulus.
+- `npm run build`: lulus.
+- Laravel Pint: lulus untuk seluruh berkas PHP yang diubah.
+- Respons live 401, 404, dan 422 diperiksa melalui backend Docker dan seluruhnya berbahasa Indonesia.
+
+### Detail
+
+```text
+PRODUCT        PASS - Istilah error mengikuti domain sekolah, alumni, murid, dan penempatan tanpa mengubah aturan bisnis - evidence Strong - rationale 4 lines, annotations none - modules read product, ux, forms, interaction, accessibility, edge-cases, content, ui, unslop, frontend; required not read none
+UX             PASS - Pesan menjelaskan masalah dan tindakan berikutnya serta tetap berada pada state form yang sama - no pricing
+CONTENT        PASS - Pesan ringkas, spesifik, menggunakan bahasa Indonesia, dan tidak menyisakan parameter framework seperti today - open rules on screen none
+UI             N/A - Tidak ada perubahan visual atau layout - point of view: task UI, signature: existing Alumni Mendunia - directions skipped: bug fix tidak mengubah arah desain (RX-UI-26), draw seed none, surface kept - concept sections 0/0, devices 0, focal subjects 0/0, carrier none, made assets 0/0, content art none, product proof none - illustration style: none
+DESIGN SYSTEM  N/A - Tidak ada token, ikon, komponen, atau variant visual yang diubah - not drawn
+ACCESSIBILITY  PASS - Role alert, asosiasi aria-describedby, fokus, dan input pengguna yang ada tidak diubah; browser test memastikan error tetap terbaca di dialog
+RESPONSIVE     N/A - Tidak ada perubahan layout atau breakpoint
+EDGE CASES     PASS - API 401, 403, 404, 409, 419, 422, 429, koneksi gagal, validasi tanggal, dan pesan bisnis spesifik dicakup - login x unauthorized; route x not found; form x validation; date x future; API x empty/default/custom message
+CODE QUALITY   PASS - Build, lint, 42 backend test/266 assertion, 14 frontend test, dan Pint lulus
+VISUAL QA      NOT VERIFIED - Perubahan tidak memengaruhi layout dan alur browser diuji, tetapi salinan CLI RYUX untuk scan 320/390/1280 tidak tersedia di skill maupun project
+UNSLOP         PASS - Tidak ada visual generik, copy samar, atau perubahan dekoratif yang ditambahkan
+FINAL          NOT VERIFIED
+```
+
