@@ -50,7 +50,8 @@ type RequestStateProps = {
 
 export function RequestState({ kind, title, message, action, compact = false, icon, layout = 'inline' }: RequestStateProps) {
   const role = kind === 'error' || kind === 'permission' ? 'alert' : 'status'
-  return <section className={`request-state request-state-${kind} request-state-${layout}${compact ? ' compact' : ''}`} role={role} aria-busy={kind === 'loading' || undefined}>
+  const layoutClass = layout === 'centered' ? 'request-state-centered' : 'request-state-inline'
+  return <section className={`request-state request-state-${kind} ${layoutClass}${compact ? ' compact' : ''}`} role={role} aria-busy={kind === 'loading' || undefined}>
     {icon ?? (kind === 'loading' ? <LoaderCircle className="spin" size={22} aria-hidden="true" /> : <AlertCircle size={22} aria-hidden="true" />)}
     <div className="request-state-content">
       {title && <h2>{title}</h2>}
