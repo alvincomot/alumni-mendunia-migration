@@ -11,8 +11,6 @@ export default {
     "request-state-empty",
     "request-state-error",
     "request-state-permission",
-    "request-state-inline",
-    "request-state-centered",
     "skeleton-dashboard",
     "skeleton-table",
     "skeleton-detail",
