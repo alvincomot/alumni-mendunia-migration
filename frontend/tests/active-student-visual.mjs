@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { chromium } from 'playwright-core'
+
+const baseURL = process.env.FRONTEND_URL || 'http://127.0.0.1:5173'
+if (!['localhost', '127.0.0.1'].includes(new URL(baseURL).hostname)) throw new Error('QA murid aktif hanya boleh dijalankan pada frontend lokal.')
+
+const executablePath = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+].find(path => path && existsSync(path))
+if (!executablePath) throw new Error('Chrome atau Edge lokal diperlukan untuk QA visual.')
+
+const user = {
+  id: 'qa-school',
+  full_name: 'Petugas QA',
+  role: 'petugas_sekolah',
+  school_id: 'school-1',
+  school_name: 'SMK Negeri 1 Jakarta',
+  must_change_password: false,
+}
+const student = {
+  id: 'student-1',
+  full_name: 'Ayu Lestari',
+  school_name: 'SMK Negeri 1 Jakarta',
+  school_npsn: '00000001',
+  skill_concentration: 'Tata Boga',
+  grade: 12,
+  kjp_status: true,
+  training_status: 'aktif_pelatihan',
+  provider_name: 'LKP Nusantara',
+  placement_status: 'sudah',
+  placement_country: 'Jepang',
+  placement_date: '2026-08-15',
+  data_year: 2026,
+  updated_at: '2026-12-01T02:00:00Z',
+}
+const studentDetail = {
+  ...student,
+  parent_consent: true,
+  parent_consent_at: '2026-11-30',
+  school: { id: 'school-1', name: 'SMK Negeri 1 Jakarta', npsn: '00000001' },
+  histories: [{
+    id: 'history-1',
+    student_id: student.id,
+    school_id: 'school-1',
+    change_type: 'training_status',
+    old_value: 'belum_pelatihan',
+    new_value: 'aktif_pelatihan',
+    changed_by: user.id,
+    changed_at: '2026-12-01T02:00:00Z',
+    actor_name: user.full_name,
+  }],
+}
+const studentPage = { data: [student], current_page: 1, last_page: 1, total: 1, per_page: 15 }
+const dashboard = {
+  data: {
+    alumni: {},
+    students: {
+      total: 1,
+      participating_schools: 1,
+      belum_pelatihan: 0,
+      aktif_pelatihan: 1,
+      selesai_pelatihan: 0,
+      sudah_penempatan: 1,
+    },
+  },
+}
+
+function json(route, body, status = 200) {
+  return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+}
+
+async function mock(page) {
+  await page.route('**/api/**', route => {
+    const url = new URL(route.request().url())
+    if (url.pathname === '/api/auth/me') return json(route, { user })
+    if (url.pathname === '/api/dashboard') return json(route, dashboard)
+    if (url.pathname === '/api/active-students/student-1') return json(route, { data: studentDetail })
+    if (url.pathname === '/api/active-students') return json(route, studentPage)
+    if (url.pathname === '/api/monitoring/pageview' || url.pathname === '/api/auth/logout') return json(route, { success: true })
+    return json(route, { success: true })
+  })
+}
+
+async function assertNoPageOverflow(page, label) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  assert.ok(overflow <= 1, `${label} memiliki overflow horizontal halaman sebesar ${overflow}px.`)
+}
+
+const browser = await chromium.launch({ executablePath, headless: true })
+try {
+  const widths = [[320, 780], [390, 844], [768, 900], [1280, 900]]
+  for (const [width, height] of widths) {
+    const list = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
+    await mock(list)
+    await list.goto(`${baseURL}/dashboard/murid-aktif`)
+    await list.getByRole('region', { name: 'Ringkasan murid aktif' }).waitFor()
+    for (const metric of ['Total Murid', 'Belum Pelatihan', 'Aktif Pelatihan', 'Sudah Selesai Pelatihan', 'Sudah Mendapat Penempatan']) {
+      await list.getByText(metric, { exact: true }).waitFor()
+    }
+    await assertNoPageOverflow(list, `daftar-${width}`)
+    assert.equal(await list.getByRole('table').isVisible(), width >= 768, `Tabel daftar tidak sesuai pada ${width}px.`)
+    assert.equal(await list.getByRole('list', { name: 'Daftar murid' }).isVisible(), width < 768, `Kartu daftar tidak sesuai pada ${width}px.`)
+    if (width >= 768) {
+      for (const column of ['Nama murid', 'Konsentrasi keahlian', 'Kelas', 'Status KJP', 'Status pelatihan', 'LKP/SO/P3MI', 'Status penempatan', 'Tahun pendataan', 'Tindakan']) {
+        await list.getByRole('columnheader', { name: column, exact: true }).waitFor()
+      }
+    }
+    if (width === 390 || width === 1280) await list.screenshot({ path: join(tmpdir(), `alumni-mendunia-student-list-${width}.png`), fullPage: true })
+    await list.close()
+
+    const detail = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
+    await mock(detail)
+    await detail.goto(`${baseURL}/dashboard/murid-aktif/student-1`)
+    await detail.getByRole('heading', { name: student.full_name, exact: true }).waitFor()
+    for (const section of ['Identitas murid', 'Pelatihan dan penempatan', 'Riwayat perubahan']) {
+      await detail.getByRole('heading', { name: section, exact: true }).waitFor()
+    }
+    await detail.getByText('Dikonfirmasi 30 November 2026', { exact: true }).waitFor()
+    await detail.getByRole('button', { name: 'Edit data murid' }).waitFor()
+    await detail.getByRole('button', { name: 'Selesaikan Pelatihan' }).waitFor()
+    await assertNoPageOverflow(detail, `detail-${width}`)
+    if (width === 390 || width === 1280) await detail.screenshot({ path: join(tmpdir(), `alumni-mendunia-student-detail-${width}.png`), fullPage: true })
+    await detail.close()
+  }
+
+  process.stdout.write(`QA murid aktif lulus pada 320px, 390px, 768px, dan 1280px. Screenshot tersimpan di ${tmpdir()}.\n`)
+} finally {
+  await browser.close()
+}
