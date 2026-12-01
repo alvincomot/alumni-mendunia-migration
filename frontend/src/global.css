@@ -190,6 +190,7 @@
 .request-state-error, .request-state-permission { border-left-color: var(--danger); }
 .request-state-error > svg, .request-state-permission > svg { color: var(--danger); }
 .request-state-empty { border-left-color: var(--action); }
+.request-state-empty.request-state-centered { @apply border-l-border; }
 .request-state.compact { min-height: 92px; }
 .data-skeleton { display: grid; gap: 14px; min-height: 240px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: white; box-shadow: var(--shadow-surface); }
 .skeleton-line { height: 38px; background: var(--surface-subtle); animation: skeleton 1.4s ease-in-out infinite alternate; }
