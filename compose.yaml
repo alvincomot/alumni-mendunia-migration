@@ -1,0 +1,50 @@
+﻿services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: alumni_mendunia_dev
+      MARIADB_USER: alumni_dev
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in root .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in root .env}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    working_dir: /var/www/html
+    volumes:
+      - ./backend:/var/www/html
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: alumni_mendunia_dev
+      DB_USERNAME: alumni_dev
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in root .env}
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      APP_LOCALE: id
+      APP_FALLBACK_LOCALE: id
+      FRONTEND_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      SANCTUM_STATEFUL_DOMAINS: localhost:5173,127.0.0.1:5173,localhost:8000,127.0.0.1:8000
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mariadb_data:
