@@ -84,7 +84,7 @@
 .text-link { @apply inline-flex min-h-6 items-center gap-[5px] text-sm font-bold text-primary; }
 .text-link:hover, .back-link:hover, .auth-help-link:hover { @apply underline; }
 
-.field { @apply grid min-w-0 gap-[7px]; }
+.field { @apply grid min-w-0 content-start self-start gap-[7px]; }
 .field label, .field-title { @apply text-sm font-bold leading-5 text-foreground; }
 .field > input, .field > select, .field > textarea,
 .management-filters input, .management-filters select,
@@ -630,7 +630,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .initial-placement-editor .alumni-form > .form-actions,
   .initial-placement-editor .alumni-form > .form-error { grid-column: 1 / -1; }
   .initial-placement-editor .alumni-form > .form-two { display: contents; }
-  .initial-placement-editor .alumni-form > .consent-check { align-self: end; }
+  .initial-placement-editor .alumni-form > .consent-check { align-self: start; margin-top: 27px; }
 }
 
 @media (min-width: 1024px) {
