@@ -1,0 +1,334 @@
+# Laporan RYUX — Targeted UI Refinement Alumni Mendunia
+
+Tanggal: 27 November 2026  
+Mode: Build → QA  
+Ukuran perubahan: **polish terarah**  
+Scope: panel `Ringkasan murid aktif`, halaman Tambah Alumni, halaman Tambah Murid Aktif, dan cleanup CTA dashboard.
+
+## Outcome
+
+- Panel murid aktif berubah dari ruled grid 3×2 yang menyerupai tabel menjadi summary grid 2 kolom × 3 baris yang lebih mudah dipindai, tetap memakai enam nilai dari `/api/dashboard`.
+- Kedua form registrasi memakai container terpusat 880 px, card utama dengan surface/elevation yang sama, stepper semantik bersama, grouping field yang lebih teratur, dan footer action stabil.
+- CTA `Tambah murid aktif` di header dashboard dihapus. Route, menu `Data Murid Aktif`, dan fitur registrasinya tetap ada.
+- Seluruh endpoint, payload, validasi, permission, route, dan alur submit dipertahankan.
+
+## Temuan dan koreksi
+
+| # | Di mana | Sebelum | Sesudah | Alasan | Bobot |
+|---:|---|---|---|---|---|
+| 1 ✓ | Dashboard, header action | `Tambah alumni` dan `Tambah murid aktif` tampil berdampingan | Hanya `Tambah alumni` menjadi CTA header | Satu focal action mengurangi kompetisi visual; akses murid aktif tetap melalui modul/route | Tinggi |
+| 2 ✓ | Dashboard, ringkasan murid | Garis vertikal/horizontal penuh membuat panel terbaca seperti spreadsheet | Grid 2×3 tanpa border sel, hanya divider baris halus dan angka 26 px tabular | Label dan angka lebih harmonis serta tetap padat untuk kerja administrasi | Tinggi |
+| 3 ✓ | Tambah Alumni/Murid, desktop | Card sampai 980 px dan menempel ke sisi kiri canvas; ruang kanan tidak seimbang | Lebar maksimum 880 px dan `margin-inline: auto` | Visual weight seimbang dan panjang field lebih nyaman | Tinggi |
+| 4 ✓ | Tambah Alumni/Murid, stepper | Dua tab datar dengan angka inline dan state aktif hanya berupa garis | `FormStepper` bersama dengan `ol/li`, indikator angka, label langkah, current/completed state | Progress lebih jelas tanpa menjadikan stepper dekorasi dominan | Sedang |
+| 5 ✓ | Kedua form, action area | Tombol berada setelah satu divider dan terasa ditempelkan | Footer surface halus, padding stabil, primary/secondary tetap jelas; mobile menumpuk penuh | Aksi terbaca sebagai penutup form dan tetap terjangkau pada 320 px | Sedang |
+| 6 ✓ | Tambah Murid, perpindahan langkah | Scroll mobile dapat tertinggal setelah lanjut/kembali | Card dibawa ke awal viewport dan fokus dipindah ke judul langkah baru | Menjaga orientasi keyboard dan mobile tanpa mengubah flow | Sedang |
+
+## Yang dipertahankan
+
+- Sidebar/topbar putih, navy primary, teal accent, tipografi Plus Jakarta Sans + Inter, radius 8/12, dan surface putih.
+- Seluruh field dan urutannya, termasuk field kondisional penempatan.
+- Data statistik API, auth, permission, validation schema, payload, endpoint, dan redirect sukses.
+- Loading, error, permission, form-error, pending, dan saved-notice yang sudah ada.
+- Source Next.js dan backend Laravel tidak disentuh.
+
+## File yang diubah
+
+- `frontend/src/components/dashboard.tsx` — komponen baru `SummaryStatGrid`.
+- `frontend/src/components/ui.tsx` — komponen bersama baru `FormStepper`.
+- `frontend/src/pages/dashboard.tsx` — cleanup CTA dan penggunaan summary grid.
+- `frontend/src/pages/alumni-form.tsx` — stepper bersama dan fokus langkah 2.
+- `frontend/src/pages/student-form.tsx` — stepper bersama dan fokus saat pindah langkah.
+- `frontend/src/index.css` — layout form terpusat, card/footer/stepper, summary grid, dan responsive treatment.
+- `frontend/tests/targeted-refinement-visual.mjs` — visual/accessibility QA lima viewport dan dua langkah form murid.
+- `docs/targeted-refinement/README.md` — indeks screenshot before/after.
+
+## Verifikasi
+
+- `npm run lint` — PASS.
+- `npm run build` — PASS.
+- `npm test` — PASS, 11/11.
+- `npm run test:browser` — PASS, 3/3.
+- `targeted-refinement-visual.mjs` — PASS pada 320, 390, 768, 1280, 1440; 0 horizontal overflow, 0 console/page error, 0 teks <12 px, 0 target <24 px, dan 0 field tanpa label pada screen scope.
+- Error-focus diperiksa: submit kosong memfokuskan field nama pertama pada kedua form.
+- `complete-design-qa.mjs` — target Tambah Alumni/Tambah Murid pada 320 lolos, tetapi full-suite berhenti pada temuan lama di luar scope: tiga `<small>` monitoring-health ter-render 11,6667 px.
+- `ryux scan` — tidak dapat dijalankan karena CLI skill dan paket project tidak tersedia secara lokal.
+
+## Screenshot
+
+Indeks lengkap: `docs/targeted-refinement/README.md`. Artefak berisi before/after dashboard, panel summary, Tambah Alumni, Tambah Murid langkah 1, serta Tambah Murid langkah 2 pada seluruh viewport target.
+
+## Issue tersisa
+
+1. Full frontend QA masih memiliki teks `<small>` 11,6667 px pada `monitoring-health` di 320 px. Tidak diubah karena berada di luar scope refinement ini.
+2. Mandatory RYUX URL scan belum tersedia; visual QA manual/Playwright lulus, tetapi gate RYUX tetap `NOT VERIFIED` secara ketat.
+3. Belum diuji dengan pengguna petugas sekolah; hasil ini memverifikasi implementasi dan visual behavior, bukan efektivitas usability di lapangan.
+
+## Detail
+
+### Delivery Gate
+
+PRODUCT        PASS · role, route, API, data, permission, dan validation source dipertahankan; tidak ada business rule baru · evidence Strong · rationale 1 line, annotations none · modules read product, ux, forms, interaction, edge-cases, content, ui, design-system, frontend, accessibility, responsive, unslop; required not read none  
+UX             PASS · dua form tetap dua langkah dengan exit, progress, field grouping, focus error, dan recovery yang sama · pricing: no pricing  
+CONTENT        PASS · label yang ada dipertahankan; hanya metadata progress “Langkah n dari 2” ditambahkan · open rules on screen none  
+UI             PASS · point of view: Modern Institutional Workspace | task UI, signature: white institutional shell + navy action + teal progress cue · directions shown skipped: polish terarah mengikuti DESIGN.md, draw seed none, surface kept · concept sections 3/3, devices 5, focal subjects 1/section, carrier task content, made assets 0/planned 0, content art none  
+DESIGN SYSTEM  PASS · reuse token dan class yang ada; 2 komponen semantik baru menggantikan pola lokal berulang · icon strokes 1, icon colours 2 (0 unbound), uneven sets 0, missing variants 0 · library instances N/A, new local 2 (marked 2), redrawn 0  
+ACCESSIBILITY  PASS · scope render memiliki label programmatik, current-step semantics, fokus perpindahan/error, target minimum, text floor, dan tanpa meaning-by-color saja; bukan audit WCAG penuh  
+RESPONSIVE     PASS · Playwright 320/390/768/1280/1440, langkah 1 dan 2; 0 overflow/collision yang terdeteksi  
+EDGE CASES     PASS · loading/error/permission dipertahankan; invalid, partial step, pending, success redirect, dan conditional fields tersedia · matriks di bawah  
+CODE QUALITY   PASS · lint, TypeScript/Vite build, 11 tests, 3 browser smoke tests, dan targeted visual test lulus  
+VISUAL QA      NOT VERIFIED · render before/after diperiksa pada 5 lebar dan state utama; mandatory `ryux scan <url>` tidak tersedia karena tidak ada CLI/paket lokal  
+UNSLOP         PASS · 1 action accent, 1 teal progress cue, 1 cool neutral family, 2 radius roles, 1 icon family, 0 gradient/glass/blob/fake metric, dan tidak ada card baru tanpa fungsi grouping  
+FINAL          NOT VERIFIED
+
+---
+
+# Addendum RYUX — Stabilitas Layout Validasi Form
+
+Tanggal: 2 Desember 2026  
+Mode: Build → QA  
+Ukuran perubahan: **bug fix terarah**  
+Scope: pola field multi-kolom dan state validasi pada detail alumni, form murid aktif, sekolah, dan pengguna.
+
+## Outcome
+
+- Pesan error kini tumbuh ke bawah tanpa menggeser input pada kolom lain.
+- Checkbox `Sudah ada penempatan` tetap sejajar dengan baris kontrol pada 768 px ke atas.
+- Perbaikan memakai pola `.field` bersama sehingga form dua dan tiga kolom mendapat perilaku yang sama tanpa mengubah markup, copy, validasi, payload, API, atau business rule.
+
+## Temuan dan koreksi
+
+| # | Di mana | Sebelum | Sesudah | Alasan | Bobot |
+|---:|---|---|---|---|---|
+| 1 ✓ | Semua `.field` di grid | Field tanpa error diregangkan setinggi field yang memiliki error; grid internal menyebarkan ruang ekstra dan kontrol turun | Field mengunci isi di awal dan tidak ikut meregang | Menjaga label serta kontrol sejajar saat satu kolom memiliki hint/error | Tinggi |
+| 2 ✓ | Penempatan Awal desktop/tablet | Checkbox memakai `align-self: end`, sehingga turun ke dasar baris yang membesar | Checkbox memakai posisi awal dengan offset sebesar tinggi label + gap | Menjaga ketiga kontrol utama pada satu garis tanpa mengubah desain | Tinggi |
+| 3 ✓ | QA regresi | Test hanya memeriksa lebar container dan visibility | Test memicu error negara lalu mengukur top controls pada 768/1280 serta overlap pada seluruh viewport | Membuktikan bug tidak kembali pada state yang dilaporkan | Sedang |
+
+## Verifikasi
+
+- `npm run build` — PASS.
+- `npm run lint` — PASS.
+- `node tests/detail-placement-container.mjs` — PASS pada 320, 390, 768, dan 1280 px; error tidak overlap dan kontrol sejajar pada layout tiga kolom.
+- QA Playwright terkontrol untuk form Sekolah dan Pengguna — PASS; semua control top terukur sama pada 1280 px (`384px`).
+- `SKIP_MATRIX=1 node tests/complete-design-qa.mjs` — PASS untuk interaction/state checks.
+- Full `complete-design-qa.mjs` masih berhenti pada isu lama di luar scope: tiga teks Monitoring Health berukuran 11,2 px pada 320 px.
+- Full `npm test` memiliki 4 kegagalan lingkungan/data lokal yang tidak terkait perubahan ini: rate limit login, timeout login, dan expectation dashboard lama `Total sekolah`. Test form terarah tetap lulus.
+- `ryux scan` tidak dijalankan karena CLI skill dan paket project tidak tersedia secara lokal.
+
+## Detail
+
+PRODUCT        PASS · API, permission, validation, payload, dan business rule tidak berubah · evidence Strong: source CSS/React dan render error aktual · rationale 1 line, annotations none · modules read product, ux, forms, interaction, accessibility, edge-cases, content, ui, unslop; required not read none  
+UX             PASS · error tetap dekat field dan input tetap tersimpan; hanya kestabilan layout yang berubah · pricing: no pricing  
+CONTENT        N/A · tidak ada copy yang ditambah atau diubah · open rules on screen none  
+UI             PASS · hierarchy dan desain Modern Institutional Workspace dipertahankan; koreksi hanya pada alignment state error · directions skipped: bug fix dalam arah approved  
+DESIGN SYSTEM  PASS · `.field` bersama diperbaiki; tidak ada komponen, token, atau pola duplikat baru  
+ACCESSIBILITY  PASS · hubungan label/error dan `aria-invalid` tetap; error tidak bertabrakan dengan kontrol  
+RESPONSIVE     PASS · state error dirender pada 320/390/768/1280; 0 overflow horizontal pada test terarah  
+EDGE CASES     PASS · view × state: initial neutral dipertahankan; invalid field diperiksa; pending/success/API failure tidak diubah  
+CODE QUALITY   PASS · lint dan production build lulus; test alignment terarah lulus  
+VISUAL QA      NOT VERIFIED · Playwright render/error-state inspection lulus, tetapi mandatory `ryux scan <url>` tidak tersedia  
+UNSLOP         PASS · tidak ada elemen visual, warna, radius, icon, animasi, atau data baru  
+FINAL          NOT VERIFIED
+
+### View × state matrix
+
+| View/action | Loading/pending | Empty/partial | Error/recovery | Permission | Success/loaded |
+|---|---|---|---|---|---|
+| Dashboard | skeleton yang ada | empty lists yang ada | retry state yang ada | role-aware actions | 6 API metrics + summary murid aktual |
+| Tambah Alumni langkah 1 | submit disabled + spinner | field netral pada load | inline error + fokus field pertama | permission state | lanjut ke langkah 2 |
+| Tambah Alumni langkah 2 | submit disabled + spinner | field kondisional tetap | identity tersimpan + error placement | permission state | redirect detail |
+| Tambah Murid langkah 1 | action tetap operable | field netral pada load | inline error + fokus field pertama | permission state | lanjut ke langkah 2 |
+| Tambah Murid langkah 2 | submit disabled + spinner | placement `belum` menyembunyikan field terkait | inline/server error + input retained | permission state | redirect detail |
+
+### Keputusan
+
+- **Grid 2 kolom × 3 baris** dipilih karena panel desktop hanya sekitar 492 px dan label panjang membutuhkan kolom lebih lebar; alternatif 3×2 mempertahankan masalah awal. Trade-off: panel menjadi lebih tinggi.
+- **Lebar 880 px** dipilih dari canvas efektif 992–1152 px agar card terpusat dan masih memberi ruang dua field 1:1; alternatif 980 px terlalu dekat ke tepi. Trade-off: field tunggal lebih pendek.
+- **Stepper bersama yang tenang** dipilih karena dua form memakai alur dua langkah yang sama; alternatif stepper dekoratif/berilustrasi tidak sesuai task UI berulang. Trade-off: identitas visual tetap disampaikan oleh token, bukan ornament.
+- **Footer surface** dipakai untuk mengikat tombol ke card; alternatif sticky footer tidak diperlukan karena aksi masih terlihat pada alur normal. Trade-off: card bertambah sedikit tinggi.
+
+Belum diuji dengan pengguna. Tes termurah berikutnya: 5 petugas sekolah mencoba menambah alumni dan murid pada laptop serta ponsel; ukur completion, salah langkah, dan apakah mereka dapat menyebut langkah aktif tanpa bantuan.
+
+---
+
+# Addendum RYUX — Penghapusan Logo pada Halaman Login
+
+Tanggal: 1 Desember 2026  
+Mode: Build → QA  
+Ukuran perubahan: **small UI change**  
+Scope: `/auth/login` saja.
+
+## Outcome
+
+- Lockup logo SMK Bisa Hebat + “Alumni Mendunia” dihapus dari panel konteks desktop dan kartu login mobile.
+- Logo pada sidebar dashboard serta halaman aktivasi, pemulihan, dan pembaruan kata sandi tetap dipertahankan.
+- Alur login sekolah/Dinas, state, API, permission, dan copy form tidak berubah.
+- `DESIGN.md` dan `SCREEN_SPECIFICATIONS.md` diselaraskan dengan keputusan pemilik produk ini.
+
+## Temuan dan koreksi
+
+| # | Di mana | Sebelum | Sesudah | Alasan | Bobot |
+|---:|---|---|---|---|---|
+| 1 ✓ | Login desktop dan mobile | Lockup logo tampil di panel desktop dan di atas form mobile | Halaman login tidak merender lockup logo pada semua viewport | Memenuhi permintaan eksplisit tanpa mengubah elemen autentikasi atau identitas di halaman lain | Tinggi |
+
+## File yang diubah
+
+- `frontend/src/App.tsx` — menghapus dua lockup khusus halaman login.
+- `frontend/src/index.css` — menghapus selector dan aturan logo login yang tidak lagi digunakan.
+- `DESIGN.md` — mencatat keputusan logo-free untuk halaman login.
+- `SCREEN_SPECIFICATIONS.md` — menyelaraskan hierarchy dan responsive requirement login.
+
+## Verifikasi
+
+- `npm run lint` — PASS.
+- `npm run build` — PASS.
+- `npm test` — PASS, 11/11; suite backend/browser selesai dalam 187 detik.
+- `npm run test:browser` — PASS, 3/3 setelah perubahan final.
+- Playwright `visual-capture.mjs` — PASS; render login 390 px dan 1280 px diperiksa, logo tidak tampil, form tetap utuh, dan tidak terlihat overflow atau collision.
+- `ryux scan` — tidak dapat dijalankan karena CLI skill dan paket project tidak tersedia secara lokal.
+
+## Detail
+
+### Delivery Gate
+
+PRODUCT        N/A · tidak ada business rule, data, permission, route, atau API yang diubah · evidence Strong · rationale 1 line, annotations none · modules read ui, unslop; required not read none  
+UX             PASS · hierarchy dan seluruh aksi login tetap tersedia setelah penghapusan logo · pricing: no pricing  
+CONTENT        N/A · tidak ada interface copy yang ditambah atau diubah  
+UI             PASS · point of view: Modern Institutional Workspace | task UI, signature: contextual navy split + focused white form · directions shown skipped: small change mengikuti permintaan eksplisit dan arah existing (RX-UI-26), draw seed none, surface kept · concept sections 1/1, devices 2, focal subjects 1/section, carrier task content, made assets 0/planned 0, content art none  
+DESIGN SYSTEM  PASS · selector login yang menjadi orphan dihapus; tidak ada komponen atau token baru · icon strokes 0, icon colours 0, uneven sets 0, missing variants 0 · library instances N/A, new local 0, redrawn 0  
+ACCESSIBILITY  PASS · heading, label, focus, keyboard behavior, dan accessible names login tidak berubah  
+RESPONSIVE     PASS · Playwright 390/1280 dan browser smoke mobile; logo tidak tampil dan form tetap terbaca  
+EDGE CASES     N/A · loading, error, recovery, permission, dan submit tidak disentuh · view × state matrix: semua state existing dipertahankan  
+CODE QUALITY   PASS · lint, TypeScript/Vite build, 11 tests, dan 3 browser smoke tests lulus  
+VISUAL QA      NOT VERIFIED · Playwright render 390/1280 diperiksa; mandatory `ryux scan <url>` tidak tersedia karena tidak ada CLI/paket lokal  
+UNSLOP         PASS · login memakai 1 action hue, 1 cool-neutral family, 2 radius roles, 1 display size, 3 text sizes, 0 icon set pada form, 0 emoji, 0 invented logo, dan 0 gradient tanpa alasan  
+FINAL          NOT VERIFIED
+
+---
+
+# Addendum RYUX — Replikasi Visual Login
+
+Tanggal: 1 Desember 2026  
+Mode: Build → QA  
+Scope: hero desktop dan selector Sekolah / Dinas pada `/auth/login`.
+
+## Outcome
+
+- Panel kiri mengikuti screenshot rujukan dengan komposisi 50/50 dan judul bertumpuk “ALUMNI / SMK / MENDUNIA”.
+- Supporting copy menjadi “Pendataan alumni SMK yang bekerja di luar negeri.” dan footer institusi mengikuti rujukan.
+- Card login memakai lebar 448 px pada desktop, tetap responsif sampai 320 px.
+- Selector Sekolah / Dinas memakai track `#EEF2F6`, segmen aktif putih, label aktif gelap dan 700, serta label nonaktif muted dan 500.
+- Logic login, endpoint, payload, permission, loading, error, aktivasi, dan pemulihan tidak berubah.
+
+## Temuan dan koreksi
+
+| # | Di mana | Sebelum | Sesudah | Alasan | Bobot |
+|---:|---|---|---|---|---|
+| 1 ✓ | Hero login desktop | Heading kecil dan atribut `id` berisi class yang tidak berlaku | Heading 3 baris, 72–100 px, 800, tracking rapat; `aria-labelledby` kembali menunjuk ID valid | Menyamakan focal hierarchy dengan rujukan dan memperbaiki hubungan semantik | Tinggi |
+| 2 ✓ | Selector akun | Track memakai surface generik dengan border; kedua label sama-sama 700 | Track biru-abu tanpa border, selected putih, active 700 dan inactive 500 | Menyamakan warna/state rujukan serta membuat pilihan aktif terbaca selain dari warna | Tinggi |
+| 3 ✓ | Card dan copy | Card maksimum 440 px; deskripsi sekolah lebih pendek | Card 448 px dan copy dua baris seperti rujukan | Menyamakan proporsi dan ritme form tanpa mengubah flow | Sedang |
+| 4 ✓ | Responsive | Hero lama tidak memiliki skala display baru | Hero hanya tampil ≥1024 px; form diuji 320/390/768/1280/1865 tanpa horizontal overflow | Mencegah heading besar dipaksakan ke layar sempit | Tinggi |
+
+## Perubahan design source
+
+- `DESIGN.md`: login desktop logo-free generik → login desktop dengan statement tipografis bertumpuk dan kontrak warna selector.
+- `SCREEN_SPECIFICATIONS.md`: hierarchy dimulai langsung dari task title → hierarchy desktop dimulai dari contextual statement; mobile tetap menyembunyikan hero.
+
+## Verifikasi
+
+- `npm run lint` — PASS.
+- `npm run build` — PASS.
+- `npm test` — PASS, 11/11; suite selesai dalam 211 detik.
+- `npm run test:browser` — PASS, 3/3.
+- Playwright render — 320, 390, 768, 1280, dan viewport rujukan 1865×1148; horizontal overflow 0 pada seluruh ukuran.
+- State Sekolah dan Dinas dirender; selected segment berpindah dengan background putih dan track tetap `rgb(238, 242, 246)`.
+- `ryux scan` — tidak tersedia karena CLI skill dan paket project tidak terpasang secara lokal.
+
+## Detail
+
+### Delivery Gate
+
+PRODUCT        PASS · auth contract, role, route, API, dan permission tidak berubah · evidence Strong · rationale 1 line, annotations none · modules read ui, design-system, frontend, qa, accessibility, responsive, content, unslop; required not read none  
+UX             PASS · task order, progressive school lookup, Dinas sign-in, recovery, dan activation path tetap tersedia · pricing: no pricing  
+CONTENT        PASS · hero dan helper copy berasal dari screenshot eksplisit pengguna; tidak ada rule atau claim baru · open rules on screen none  
+UI             PASS · point of view: Modern Institutional Workspace | task UI, signature: stacked institutional statement + focused white login card · directions shown skipped: pengguna memberi screenshot yang harus direplikasi (RX-UI-26), draw seed none, surface replaced per explicit reference · concept sections 1/1, devices 5, focal subjects 1/section, carrier typography, made assets 0/planned 0, content art none  
+DESIGN SYSTEM  PASS · token warna auth ditambahkan dan selector existing diperbarui tanpa komponen duplikat · icon strokes 1, icon colours 1 (0 unbound), uneven sets 0, missing variants 0 · library instances N/A, new local 0, redrawn 0  
+ACCESSIBILITY  PASS · fieldset/legend, native buttons, `aria-pressed`, focus-visible, label field, dan 44 px target dipertahankan; state aktif juga dibedakan dengan weight dan surface  
+RESPONSIVE     PASS · Playwright 320/390/768/1280/1865; 0 horizontal overflow, hero disederhanakan dengan disembunyikan di bawah 1024 px  
+EDGE CASES     PASS · School/Dinas, invalid lookup, recovery, activation, pending, dan error state tetap ditangani oleh flow existing · view × state matrix: School initial/resolve/error, Dinas initial/error, pending, recovery preserved  
+CODE QUALITY   PASS · lint, TypeScript/Vite build, 11 tests, dan 3 browser smoke tests lulus  
+VISUAL QA      NOT VERIFIED · screenshot reference dibandingkan dengan Playwright pada viewport 1865×1148 serta 320/390/768/1280; mandatory `ryux scan <url>` tidak tersedia  
+UNSLOP         PASS · 1 brand/action hue, 1 cool-neutral family, radius 8/12, 1 display size, 2 font families, 0 gradient/glass/blob/fake metric, 0 invented logo, dan 0 animasi baru  
+FINAL          NOT VERIFIED
+
+---
+
+# Addendum RYUX — Paritas Dashboard dan Kartu Penempatan Alumni
+
+Tanggal: 1 Desember 2026  
+Mode: Analyze → Build → QA  
+Ukuran perubahan: **polish terarah**  
+Scope: `/dashboard` dan state tanpa penempatan pada `/dashboard/alumni/:id`.
+
+## Outcome
+
+- Dashboard React mengikuti komposisi source Next.js lama: toolbar ringkas, enam status 3×2, distribusi negara, pasangan panel berbasis role, lalu aktivitas selebar halaman.
+- Petugas sekolah melihat `Berdasarkan Angkatan` berdampingan dengan `Ringkasan Murid Aktif`; role Dinas melihat `Top SMK Pengirim` sebagai pasangan angkatan.
+- Panel ranking/ringkasan memakai tinggi desktop 304 px dan aktivitas 400 px dengan scroll internal; di bawah 1024 px panel mengalir alami.
+- Editor `Penempatan Awal` tidak lagi dibatasi 672 px. Pada ≥768 px, negara, status awal, dan konfirmasi penempatan memakai ritme tiga kolom yang sama dengan fakta penempatan terisi.
+- API, payload, transition status, permission, dan data aktual tidak diubah. Source Next.js lama dibaca saja dan tidak dimodifikasi.
+
+## Temuan dan koreksi
+
+| # | Di mana | Sebelum | Sesudah | Alasan | Bobot |
+|---:|---|---|---|---|---|
+| 1 ✓ | Detail alumni, state belum ada penempatan | Form berhenti pada 672 px dan meninggalkan ruang kosong besar | Editor memenuhi lebar kartu; tiga kontrol utama sejajar pada desktop | Mengembalikan keseimbangan container tanpa memalsukan data penempatan | Tinggi |
+| 2 ✓ | Dashboard, struktur evidence | Angkatan + Top SMK lalu Aktivitas + Ringkasan Murid | Angkatan dipasangkan dengan evidence sesuai role; Aktivitas menjadi panel penuh | Menyamakan urutan baca dengan aplikasi produksi lama | Tinggi |
+| 3 ✓ | Dashboard, hierarchy | Judul/context besar mendahului aksi dan metrik | `h1` tetap semantik tetapi visual dimulai dari action row seperti referensi | Mengurangi ruang vertikal tanpa menghilangkan struktur aksesibel | Sedang |
+| 4 ✓ | Dashboard, density | Kartu metrik 190 px dan memiliki supporting copy tambahan | Kartu 154 px dengan angka, label, icon, dan tag status saja | Enam peer metric lebih cepat dipindai dan sesuai kepadatan referensi | Sedang |
+| 5 ✓ | Aktivitas mobile | Nama panjang dan timestamp berebut satu baris; timestamp 11 px | Timestamp 12 px dan turun ke baris sendiri pada ≤560 px | Mencegah collision serta memenuhi batas ukuran teks QA | Tinggi |
+
+## Keputusan implementasi
+
+- Enam kartu status dipertahankan karena semuanya peer metric dari endpoint yang sama; tidak ada KPI atau alert baru.
+- Distribusi negara memakai maksimal empat baris hasil API dengan warna role yang stabil; persentase dihitung dari jumlah baris tujuan yang dikembalikan.
+- Tombol `Filter` tidak memalsukan filtering aggregate. Karena `/api/dashboard` belum menerima kontrak filter legacy, disclosure menjelaskan jalur ke Data Alumni. Filter aggregate tetap menjadi gap API terbuka.
+- State kosong tetap menampilkan form penempatan nyata. Screenshot state terisi dipakai untuk rhythm/grid, bukan untuk membuat fakta penempatan palsu.
+- Test browser tidak lagi mengharuskan jumlah row seed persis, karena workspace lokal dapat berisi data pengguna; akses own/other detail dan minimum seeded rows tetap diuji.
+
+## File yang diubah
+
+- `frontend/src/pages/dashboard.tsx` — struktur role-aware dashboard, toolbar, activity, dan urutan panel.
+- `frontend/src/components/dashboard.tsx` — panel scrollable, metric, ranking, progress, dan active-student summary reusable.
+- `frontend/src/index.css` — density, panel heights, responsive activity, country bars, serta grid penempatan awal.
+- `frontend/tests/detail-placement-container.mjs` — QA terfokus state tanpa penempatan pada 320/390/768/1280.
+- `frontend/tests/targeted-refinement-visual.mjs` — selector QA diselaraskan dengan summary baru.
+- `frontend/tests/complete-design-qa.mjs` — fixture state alumni tanpa penempatan dan pemeriksaan lebar editor.
+- `frontend/tests/authenticated-browser.test.mjs` — scope test tahan terhadap data lokal tambahan.
+- `DESIGN.md` dan `SCREEN_SPECIFICATIONS.md` — keputusan parity dan gap API filter dicatat.
+
+## Verifikasi
+
+- `npm run lint` — PASS.
+- `npm run build` — PASS.
+- `npm test` — PASS, 11/11.
+- `npm run test:browser` — PASS, 3/3.
+- `node tests/detail-placement-container.mjs` — PASS pada 320, 390, 768, dan 1280 px.
+- `node tests/design-qa.mjs` — PASS pada 320, 390, 768, 1024, 1280, 1440, dan 1920 px; tidak ada horizontal page overflow.
+- Playwright render petugas sekolah diperiksa pada 320/390/768/1280/1440; dashboard memakai data API lokal dan detail kosong memakai fixture terkontrol.
+- Full `complete-design-qa.mjs` masih menemukan masalah lama di Monitoring Health pada 320 px: tiga elemen `<small>` terukur 11,6667 px. Area tersebut tidak diubah karena berada di luar scope dashboard/detail.
+- `ryux scan` tidak dapat dijalankan karena CLI/paket project tidak tersedia secara lokal.
+
+## Delivery Gate
+
+PRODUCT        PASS · API dashboard, role scope, placement rules, dan permission dipertahankan · evidence Strong: source React, source Next.js lama, screenshot pengguna, endpoint Laravel  
+UX             PASS · cadence tool administrasi dioptimalkan untuk scan cepat; struktur berubah tanpa mengubah flow · filter aggregate tercatat sebagai gap, bukan dipalsukan  
+CONTENT        PASS · semua nilai berasal dari API; tidak ada statistik, kebijakan, role, atau penempatan rekaan  
+UI             PASS · hierarchy mengikuti referensi produksi; enam kartu hanya untuk peer metric; ranking, summary, dan activity memakai form kontennya sendiri  
+DESIGN SYSTEM  PASS · komponen dashboard existing diperluas; tidak ada library, near-duplicate, atau token visual baru yang tidak perlu  
+ACCESSIBILITY  PASS · semantic h1 dipertahankan, text minimum 12 px pada area berubah, label/value progress tetap terbaca, target control tetap ≥24 px  
+RESPONSIVE     PASS · 320/390/768/1024/1280/1440/1920 diuji; 0 overflow halaman pada area berubah  
+EDGE CASES     PASS · dashboard loading/error, empty lists, role variants, detail empty, dan populated state dipertahankan  
+CODE QUALITY   PASS · lint, build, 11 unit/integration test, dan 3 browser smoke test lulus  
+VISUAL QA      NOT VERIFIED · Playwright render dan screenshot comparison selesai, tetapi mandatory `ryux scan` tidak tersedia  
+UNSLOP         PASS · action/brand hue 1, grey family 1, radius 8/12, display size 1, outline icon system 1 per surface, emoji 0, gradient/glass/blob/fake metric 0  
+FINAL          NOT VERIFIED
