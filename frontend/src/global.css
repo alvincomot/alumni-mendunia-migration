@@ -178,10 +178,15 @@
 
 .request-state { min-height: 190px; display: flex; align-items: center; justify-content: center; gap: 13px; border: 1px solid var(--line); border-left: 4px solid var(--line-strong); border-radius: var(--radius-panel); background: white; box-shadow: var(--shadow-surface); padding: 24px; color: var(--muted); }
 .request-state > svg { flex: none; color: var(--action); }
-.request-state > div { max-width: 560px; }
+.request-state-content { max-width: 560px; }
 .request-state h2 { margin-bottom: 4px; color: var(--nav); font-size: 18px; line-height: 26px; }
 .request-state p { font-size: 14px; line-height: 22px; }
 .request-state-action { margin-left: auto; }
+.request-state-centered { @apply min-h-[240px] flex-col gap-0 border-l border-l-border text-center; }
+.request-state-centered > svg { @apply mb-4 h-7 w-7; }
+.request-state-centered .request-state-content { @apply grid justify-items-center; }
+.request-state-centered .request-state-content p { @apply max-w-[52ch]; }
+.request-state-centered .request-state-action { @apply ml-0 mt-5; }
 .request-state-error, .request-state-permission { border-left-color: var(--danger); }
 .request-state-error > svg, .request-state-permission > svg { color: var(--danger); }
 .request-state-empty { border-left-color: var(--action); }
