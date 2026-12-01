@@ -332,3 +332,39 @@ CODE QUALITY   PASS · lint, build, 11 unit/integration test, dan 3 browser smok
 VISUAL QA      NOT VERIFIED · Playwright render dan screenshot comparison selesai, tetapi mandatory `ryux scan` tidak tersedia  
 UNSLOP         PASS · action/brand hue 1, grey family 1, radius 8/12, display size 1, outline icon system 1 per surface, emoji 0, gradient/glass/blob/fake metric 0  
 FINAL          NOT VERIFIED
+
+---
+
+# Addendum RYUX — Alignment Checkbox Edit Penempatan
+
+Tanggal: 2 Desember 2026
+Mode: Build → QA
+Scope: checkbox `Sudah ada penempatan` pada form edit penempatan alumni.
+
+## Outcome
+
+- Checkbox sejajar dengan input `Negara tujuan` saat form memakai grid dua kolom.
+- Pada lebar 560 px ke bawah, form tetap satu kolom tanpa offset atau ruang kosong tambahan.
+- Data, status, validasi, permission, API, payload, dan perilaku checkbox tidak berubah.
+
+## Temuan dan koreksi
+
+| # | Di mana | Sebelum | Sesudah | Alasan |
+|---:|---|---|---|---|
+| 1 ✓ | Edit penempatan, kolom checkbox | Checkbox dimulai pada garis label sehingga 27 px lebih tinggi dari select negara | Checkbox mendapat offset 27 px hanya saat grid dua kolom aktif | Menyamakan garis kontrol tanpa menambah label atau mengubah struktur tugas |
+| 2 ✓ | QA responsif | Alignment edit form belum diukur | Current-placement fixture mengukur alignment dan overflow pada 320/390/560/561/768/1280/1920 | Mengunci batas tepat antara layout satu dan dua kolom |
+
+## Detail
+
+PRODUCT        N/A · tidak ada rule, data, permission, route, atau API yang berubah · evidence Strong: source dan render fixture
+UX             PASS · checkbox tetap berada di grup field yang sama dan kini mengikuti alignment kontrol
+CONTENT        N/A · tidak ada copy yang berubah
+UI             PASS · kontrol dua kolom sejajar; desain dan hierarchy existing dipertahankan
+DESIGN SYSTEM  PASS · memakai spacing existing 20 px label + 7 px gap; tidak ada token/komponen baru
+ACCESSIBILITY  N/A · native checkbox, label, focus, disabled state, dan hit area tidak berubah
+RESPONSIVE     PASS · Playwright 320/390/560/561/768/1280/1920; offset hanya aktif mulai 561 px
+EDGE CASES     N/A · state dan logic form tidak berubah
+CODE QUALITY   PASS · lint, TypeScript/Vite build, dan test alignment terarah lulus
+VISUAL QA      NOT VERIFIED · Playwright render/measurement lulus; mandatory `ryux scan <url>` tidak tersedia
+UNSLOP         PASS · tidak ada elemen visual, warna, radius, icon, animasi, atau data baru
+FINAL          NOT VERIFIED
