@@ -584,6 +584,10 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .health-list dd { align-items: flex-start; flex-direction: column; }
 }
 
+@media (min-width: 561px) {
+  .placement-edit-form .form-two > .field > .consent-check:only-child { margin-top: 27px; }
+}
+
 @media (max-width: 390px) {
   .login-panel, .password-page { padding: 16px; }
   .password-page .login-card { padding: 22px 18px; }
