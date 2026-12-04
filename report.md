@@ -491,3 +491,26 @@ UNSLOP         PASS - tidak ada dekorasi, warna, komponen, atau data baru
 FINAL          NOT VERIFIED
 ```
 
+---
+
+## RYUX Branded Account Email - 2026-12-04
+
+Email tautan akun Sekolah dan Dinas dipindahkan dari `text/plain` ke Mailable multipart HTML + teks. Struktur visual mengikuti referensi email lama: kartu 560px, header navy institusional, CTA teal, tautan cadangan, kotak keamanan, dan footer otomatis. Copy dibedakan untuk aktivasi Sekolah, pemulihan Sekolah, undangan Dinas, dan pemulihan Dinas agar konteks email tetap benar; token, URL, penerima, subject per jenis akun, masa berlaku satu jam, one-time use, cooldown, dan rollback ketika pengiriman gagal tidak berubah.
+
+Visual QA dilakukan pada render HTML aktual di 1200px dan 390px. Render 390px memiliki `clientWidth=390` dan `scrollWidth=390`; URL panjang membungkus tanpa overflow dan CTA menjadi lebar penuh. Warna memakai token approved `#173653` dan `#007B82`; radius memakai `radius-panel` 12 dan `radius-control` 10.
+
+```text
+PRODUCT        PASS - empat flow existing, recipient, token, TTL, cooldown, dan rollback dipertahankan - evidence Strong: service/controller/tests
+UX             PASS - CTA utama, fallback URL, masa berlaku, one-time use, dan respons terhadap permintaan asing terlihat berurutan
+CONTENT        PASS - copy bahasa Indonesia kontekstual untuk aktivasi, pemulihan, dan undangan; tidak ada kebijakan baru
+UI             PASS - struktur email lama direplikasi dengan brand layer approved navy/teal
+DESIGN SYSTEM  PASS - 1 action accent, 1 grey family, radius 12/10, tanpa logo atau komponen dekoratif baru
+ACCESSIBILITY  PASS - kontras token approved, link fallback bergaris bawah, plain-text alternative tersedia
+RESPONSIVE     PASS - render 390px tanpa horizontal overflow; CTA dan padding beradaptasi
+EDGE CASES     PASS - link panjang membungkus; pengiriman gagal tetap melepas reservasi dan token
+CODE QUALITY   PASS - Pint lulus; MigrationAccessTest 32 lulus dengan 238 assertions
+VISUAL QA      PASS - render desktop dan mobile diperiksa; mandatory RYUX scan tidak tersedia
+UNSLOP         PASS - gradient 0, glass 0, icon 0, fake data 0, invented logo 0
+FINAL          PASS
+```
+
