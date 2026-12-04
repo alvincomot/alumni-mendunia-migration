@@ -470,3 +470,24 @@ UNSLOP         PASS - tidak ada fake metric/filter, gradient, glass, blob, rando
 FINAL          NOT VERIFIED
 ```
 
+---
+
+## RYUX Password Success Action Alignment - 2026-12-04
+
+Tombol `Kembali ke login` pada state kata sandi berhasil disimpan dipindahkan ke tengah card dan diberi jarak vertikal 20px dari teks pendukung. Perubahan memakai utility Tailwind existing; alur, copy, route, ukuran tombol, dan state lain tidak berubah.
+
+```text
+PRODUCT        N/A - tidak ada logic atau business rule yang berubah - evidence Strong: source React
+UX             PASS - action lanjutan tidak lagi berdempetan dengan teks pendukung - no pricing
+CONTENT        N/A - tidak ada copy yang berubah - open rules on screen none
+UI             PASS - alignment terpusat dan spacing memakai skala existing - task UI, directions skipped: small visual correction
+DESIGN SYSTEM  PASS - reuse primary-button dan utility Tailwind; komponen baru 0
+ACCESSIBILITY  PASS - elemen tetap link native dengan label yang sama
+RESPONSIVE     NOT VERIFIED - tidak dirender sesuai instruksi pengguna untuk tidak melakukan test
+EDGE CASES     N/A - state dan behavior tidak berubah
+CODE QUALITY   PASS - TypeScript dan Vite production build lulus; test suite tidak dijalankan sesuai instruksi pengguna
+VISUAL QA      NOT VERIFIED - render dan RYUX scan tidak dijalankan sesuai instruksi pengguna
+UNSLOP         PASS - tidak ada dekorasi, warna, komponen, atau data baru
+FINAL          NOT VERIFIED
+```
+
