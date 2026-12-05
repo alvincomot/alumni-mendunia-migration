@@ -150,6 +150,20 @@ try {
         assert.equal(await page.getByRole('table').isVisible(), width >= 768)
         assert.equal(await page.getByRole('list', { name: 'Daftar alumni' }).isVisible(), width < 768)
       }
+      if (name === 'dashboard') {
+        await page.getByText('Ringkasan Murid Aktif', { exact: true }).waitFor()
+        for (const metric of ['Total Murid Berminat', 'Sekolah Berpartisipasi', 'Aktif Pelatihan', 'Sudah Selesai Pelatihan', 'Sudah Mendapat Penempatan']) await page.getByText(metric, { exact: true }).waitFor()
+        assert.equal(await page.getByText('Berdasarkan Angkatan', { exact: true }).count(), 0)
+        assert.equal(await page.getByText('Aktivitas Status Terbaru', { exact: true }).count(), 0)
+        await page.getByText('Sebaran Negara Tujuan', { exact: true }).waitFor()
+        await page.getByText('Top SMK Pengirim', { exact: true }).waitFor()
+        const studentColumns = await page.locator('.dashboard-student-metric-grid').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)
+        assert.equal(studentColumns, width >= 1280 ? 5 : width >= 768 ? 3 : width >= 360 ? 2 : 1)
+      }
+      if (name === 'student-list') {
+        assert.equal(await page.getByText('Ringkasan Murid Aktif', { exact: true }).count(), 0)
+        assert.equal(await page.getByText('Total Murid Berminat', { exact: true }).count(), 0)
+      }
       if (name === 'users') assert.equal(await page.getByText('Wajib ganti kata sandi').count(), 0, 'password-change state must not appear in the management table')
       if (name === 'alumni-detail-empty' && width >= 1280) {
         const placementWidths = await page.evaluate(() => {
@@ -171,6 +185,16 @@ try {
       await page.close()
     }
   }
+
+  const schoolDashboard = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
+  await mock(schoolDashboard, { user: users.petugas })
+  await schoolDashboard.goto(baseURL + '/dashboard')
+  await schoolDashboard.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor()
+  await schoolDashboard.getByText('Berdasarkan Angkatan', { exact: true }).waitFor()
+  await schoolDashboard.getByText('Aktivitas Status Terbaru', { exact: true }).waitFor()
+  await schoolDashboard.getByText('Ringkasan Murid Aktif', { exact: true }).waitFor()
+  assert.equal(await schoolDashboard.getByText('Sekolah Berpartisipasi', { exact: true }).count(), 0, 'ringkasan lintas sekolah hanya tampil untuk akun Dinas')
+  await schoolDashboard.close()
 
   const mobileNav = await browser.newPage({ viewport: { width: 320, height: 780 } })
   await mock(mobileNav)
