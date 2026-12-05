@@ -27,8 +27,12 @@
     --nav: #17324d;
     --nav-hover: #21425f;
     --accent-teal: #087e8b;
+    --accent-teal-hover: #066a75;
+    --accent-teal-active: #055963;
     --action: #17324d;
     --action-hover: #21425f;
+    --action-active: #102942;
+    --control-border: #7a8794;
     --line: #e2e8f0;
     --line-strong: #cbd5e1;
     --success: #16a078;
@@ -68,18 +72,25 @@
 @layer components {
   .spin { @apply animate-spin; }
 
-.primary-button, .outline-button, .danger-button, .icon-button {
+.primary-button, .transition-button, .outline-button, .danger-button, .icon-button {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-[15px] py-[9px] text-sm font-semibold leading-5;
 }
-.primary-button > svg, .outline-button > svg, .danger-button > svg, .icon-button > svg { @apply h-4 w-4 flex-none; }
+.primary-button > svg, .transition-button > svg, .outline-button > svg, .danger-button > svg, .icon-button > svg { @apply h-4 w-4 flex-none; }
 .primary-button { @apply border border-primary bg-primary text-primary-foreground; }
 .primary-button:hover { @apply border-[var(--action-hover)] bg-[var(--action-hover)]; }
-.outline-button { @apply border border-input bg-white text-primary; }
+.primary-button:active { @apply border-[var(--action-active)] bg-[var(--action-active)]; }
+.transition-button { border: 1px solid var(--accent-teal); background: var(--accent-teal); color: white; }
+.transition-button:hover { border-color: var(--accent-teal-hover); background: var(--accent-teal-hover); }
+.transition-button:active { border-color: var(--accent-teal-active); background: var(--accent-teal-active); }
+.outline-button { @apply bg-white text-primary; border: 1px solid var(--control-border); }
 .outline-button:hover { @apply bg-secondary; }
+.outline-button:active { background: #e6ebf0; }
 .danger-button { @apply border border-destructive bg-destructive text-destructive-foreground; }
 .danger-button:hover { background: #a21717; }
-.icon-button { @apply w-11 border border-border bg-white p-0 text-primary; }
+.danger-button:active { background: #861313; }
+.icon-button { @apply w-11 bg-white p-0 text-primary; border: 1px solid var(--control-border); }
 .icon-button:hover { @apply bg-secondary; }
+.icon-button:active { background: #e6ebf0; }
 .full-width { @apply w-full; }
 .text-link { @apply inline-flex min-h-6 items-center gap-[5px] text-sm font-bold text-primary; }
 .text-link:hover, .back-link:hover, .auth-help-link:hover { @apply underline; }
@@ -380,6 +391,12 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 .placement-status-history p { margin-top: 4px; overflow-wrap: anywhere; font-size: 14px; line-height: 24px; }
 .placement-status-history small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 20px; }
 .placement-status-history .history-note { margin-top: 8px; border: 0; padding: 0; background: transparent; color: var(--text); white-space: pre-wrap; }
+.history-scroll { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--control-border) var(--surface-subtle); scrollbar-gutter: stable; scrollbar-width: thin; }
+.history-scroll:focus-visible { outline: 2px solid var(--accent-teal); outline-offset: 2px; }
+.history-scroll::-webkit-scrollbar { width: 10px; }
+.history-scroll::-webkit-scrollbar-track { background: var(--surface-subtle); }
+.history-scroll::-webkit-scrollbar-thumb { border: 2px solid var(--surface-subtle); border-radius: 999px; background: var(--control-border); }
+.history-scroll::-webkit-scrollbar-thumb:hover { background: #5d6f80; }
 .table-row-actions, .mobile-record-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .list-status-action { min-width: 0; }
 .table-action-error { max-width: 220px; margin-top: 6px; color: var(--danger); font-size: 12px; line-height: 18px; }
@@ -540,7 +557,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .mobile-record dt { color: var(--muted); font-size: 12px; }
   .mobile-record dd { margin-top: 2px; overflow-wrap: anywhere; font-size: 14px; font-weight: 600; }
   .mobile-record > .outline-button { width: 100%; }
-  .mobile-record-actions > *, .mobile-record-actions .primary-button, .mobile-record-actions .outline-button { width: 100%; }
+  .mobile-record-actions > *, .mobile-record-actions .primary-button, .mobile-record-actions .transition-button, .mobile-record-actions .outline-button { width: 100%; }
   .pagination { align-items: stretch; flex-direction: column; }
   .pagination > div { display: grid; grid-template-columns: 1fr 1fr; }
   .detail-card dl { grid-template-columns: repeat(2, 1fr); }
@@ -651,6 +668,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 
 @media (max-width: 639px) {
   .alumni-detail-card { padding: 20px; }
+  .history-scroll { max-height: 360px; }
 }
 
 @media (min-width: 640px) {
