@@ -1,4 +1,4 @@
-import { cloneElement, useState, type ReactElement, type ReactNode, type Ref } from 'react'
+import { cloneElement, useRef, useState, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { AlertCircle, Eye, EyeOff, LoaderCircle, X } from 'lucide-react'
 
@@ -146,14 +146,25 @@ type ModalProps = {
   description?: string
   children: ReactNode
   size?: 'sm' | 'md'
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
-export function Modal({ trigger, open, onOpenChange, title, description, children, size = 'sm' }: ModalProps) {
+export function Modal({ trigger, open, onOpenChange, title, description, children, size = 'sm', returnFocusRef }: ModalProps) {
+  const returnFocus = useRef<HTMLElement | null>(null)
   return <Dialog.Root open={open} onOpenChange={onOpenChange}>
     {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
     <Dialog.Portal>
       <Dialog.Overlay className="dialog-overlay" />
-      <Dialog.Content className={`dialog-content dialog-${size}`}>
+      <Dialog.Content
+        className={`dialog-content dialog-${size}`}
+        onOpenAutoFocus={() => { returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null }}
+        onCloseAutoFocus={event => {
+          const target = returnFocusRef?.current ?? returnFocus.current
+          if (!target?.isConnected) return
+          event.preventDefault()
+          target.focus()
+        }}
+      >
         <div className="dialog-heading">
           <Dialog.Title>{title}</Dialog.Title>
           <Dialog.Close className="icon-button dialog-close" aria-label="Tutup dialog"><X size={19} aria-hidden="true" /></Dialog.Close>
