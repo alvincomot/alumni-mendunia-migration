@@ -248,6 +248,14 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 .metric-strip dt { color: var(--muted); font-size: 12px; line-height: 18px; }
 .metric-strip dd { margin-top: 5px; color: var(--nav); font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 24px; font-weight: 700; }
 .dashboard-metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dashboard-student-overview { display: grid; gap: 14px; padding-top: 4px; }
+.dashboard-summary-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.dashboard-summary-title { color: var(--text); font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 18px; font-weight: 700; line-height: 26px; }
+.dashboard-summary-description { margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 18px; }
+.dashboard-summary-heading .text-link, .dashboard-panel-action .text-link { min-height: 44px; }
+.dashboard-student-metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.dashboard-student-metric-grid .dashboard-metric { min-height: 142px; }
+.dashboard-student-metric-grid .dashboard-metric-value { font-size: 24px; }
 .dashboard-metric { min-width: 0; min-height: 154px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-surface); padding: 16px; }
 .dashboard-metric-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dashboard-metric-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--info-bg); color: var(--info); }
@@ -484,6 +492,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 
 @media (max-width: 1279px) and (min-width: 1024px) {
   .topbar-account > div { max-width: 125px; }
+  .dashboard-student-metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1023px) {
@@ -498,6 +507,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .mobile-menu-spacer { width: 44px; display: block; flex: none; }
   .topbar-account > div { display: none; }
   .dashboard-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-student-metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dashboard-pair, .monitor-columns { grid-template-columns: 1fr; }
   .report-metrics { grid-template-columns: repeat(3, 1fr); }
   .report-metrics > div:nth-child(3) { border-right: 0; }
@@ -522,7 +532,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .status-rail li:nth-child(n+3) { border-top: 1px solid var(--line); }
   .desktop-table { display: none; }
   .mobile-record-list { display: grid; gap: 10px; }
-  .mobile-record { display: grid; gap: 14px; border: 1px solid var(--line); border-left: 4px solid var(--nav); border-radius: var(--radius-panel); background: white; box-shadow: var(--shadow-surface); padding: 15px; }
+  .mobile-record { display: grid; gap: 14px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: white; box-shadow: var(--shadow-surface); padding: 15px; }
   .mobile-record-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .mobile-record h2 { color: var(--nav); font-size: 16px; line-height: 24px; }
   .mobile-record p { margin-top: 2px; color: var(--muted); font-size: 12px; }
@@ -543,6 +553,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .mobile-filter-toggle { display: inline-flex; }
   .management-filter-options { grid-column: 1 / -1; display: none; grid-template-columns: 1fr; gap: 10px; padding-top: 4px; }
   .management-filter-options.open { display: grid; }
+  .dashboard-student-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }
 
 @media (max-width: 560px) {
@@ -553,6 +564,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .page-actions > * { flex: 1; }
   .dashboard-toolbar, .dashboard-toolbar-actions { width: 100%; }
   .dashboard-toolbar-actions > * { min-width: 0; flex: 1; }
+  .dashboard-summary-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
   .dashboard-filter-menu > summary { width: 100%; }
   .activity-heading { display: block; }
   .activity-list time { display: block; margin-top: 2px; }
@@ -633,6 +645,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 
 @media (max-width: 359px) {
   .dashboard-metric-grid { grid-template-columns: 1fr; }
+  .dashboard-student-metric-grid { grid-template-columns: 1fr; }
   .dashboard-metric { min-height: 158px; }
 }
 
