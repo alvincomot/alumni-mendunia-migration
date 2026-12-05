@@ -43,17 +43,17 @@ const studentDetail = {
   parent_consent: true,
   parent_consent_at: '2026-11-30',
   school: { id: 'school-1', name: 'SMK Negeri 1 Jakarta', npsn: '00000001' },
-  histories: [{
-    id: 'history-1',
+  histories: Array.from({ length: 6 }, (_, index) => ({
+    id: `history-${index + 1}`,
     student_id: student.id,
     school_id: 'school-1',
-    change_type: 'training_status',
-    old_value: 'belum_pelatihan',
-    new_value: 'aktif_pelatihan',
+    change_type: index % 2 === 0 ? 'training_status' : 'provider_name',
+    old_value: index % 2 === 0 ? 'belum_pelatihan' : 'Belum dicatat',
+    new_value: index % 2 === 0 ? 'aktif_pelatihan' : 'LKP Nusantara',
     changed_by: user.id,
-    changed_at: '2026-12-01T02:00:00Z',
+    changed_at: `2026-12-0${index + 1}T02:00:00Z`,
     actor_name: user.full_name,
-  }],
+  })),
 }
 const studentPage = { data: [student], current_page: 1, last_page: 1, total: 1, per_page: 15 }
 const dashboard = {
@@ -148,8 +148,32 @@ try {
     }
     await detail.getByText('Dikonfirmasi 30 November 2026', { exact: true }).waitFor()
     await detail.getByRole('button', { name: 'Edit data murid' }).waitFor()
-    await detail.getByRole('button', { name: 'Selesaikan Pelatihan' }).waitFor()
+    const finishTraining = detail.getByRole('button', { name: 'Selesaikan Pelatihan' })
+    const deleteStudent = detail.getByRole('button', { name: 'Hapus murid' })
+    await finishTraining.waitFor()
+    await deleteStudent.waitFor()
     const editPlacement = detail.getByRole('button', { name: 'Edit penempatan' })
+    assert.match(await finishTraining.getAttribute('class') ?? '', /transition-button/, 'Aksi progres harus memakai warna teal.')
+    assert.match(await editPlacement.getAttribute('class') ?? '', /outline-button/, 'Aksi edit harus memakai gaya outline.')
+    assert.match(await deleteStudent.getAttribute('class') ?? '', /danger-button/, 'Aksi hapus harus memakai warna bahaya.')
+    const actionGroup = editPlacement.locator('..')
+    assert.equal(await actionGroup.getByRole('button', { name: 'Selesaikan Pelatihan' }).count(), 1, 'Aksi pelatihan harus berada dalam baris tindakan yang sama.')
+    assert.equal(await actionGroup.getByRole('button', { name: 'Hapus murid' }).count(), 1, 'Aksi hapus harus berada dalam baris tindakan yang sama.')
+    const history = detail.getByRole('list', { name: 'Riwayat perubahan murid, dari yang paling awal' })
+    const historyMetrics = await history.evaluate(node => ({
+      clientHeight: node.clientHeight,
+      maxHeight: getComputedStyle(node).maxHeight,
+      overflowY: getComputedStyle(node).overflowY,
+      scrollHeight: node.scrollHeight,
+      tabIndex: node.tabIndex,
+    }))
+    assert.equal(historyMetrics.overflowY, 'auto', 'Riwayat perubahan harus memiliki scrollbar internal.')
+    assert.ok(historyMetrics.scrollHeight > historyMetrics.clientHeight, `Riwayat harus dibatasi tinggi dan dapat digulir: ${JSON.stringify(historyMetrics)}`)
+    assert.equal(historyMetrics.tabIndex, 0, 'Area riwayat yang dapat digulir harus dapat menerima fokus keyboard.')
+    if (width === 1280) {
+      const boxes = await Promise.all([finishTraining.boundingBox(), editPlacement.boundingBox(), deleteStudent.boundingBox()])
+      assert.ok(boxes.every(Boolean) && Math.max(...boxes.map(box => box.y)) - Math.min(...boxes.map(box => box.y)) <= 2, `Semua tindakan detail harus sejajar pada desktop: ${JSON.stringify(boxes)}`)
+    }
     await editPlacement.click()
     await detail.getByRole('region', { name: 'Edit penempatan murid' }).waitFor()
     await detail.getByRole('button', { name: 'Batal' }).last().click()
