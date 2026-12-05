@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Flag, GraduationCap, Plus, School, Search, Users } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, GraduationCap, Plus, Search } from 'lucide-react'
 import { DataSkeleton, MobileRecord, MobileRecordList, PageHeader, RequestState, StatusBadge, type StatusTone } from '../components/ui'
-import { DashboardMetricCard } from '../components/dashboard'
 import { DashboardIcon, type DashboardIconName } from '../components/dashboard-icon'
 import { api, errorMessage, type User } from '../lib/api'
 import { InitialPlacementForm } from './alumni-form'
@@ -22,9 +21,6 @@ type StudentHistory = { id: string; student_id: string; school_id: string; chang
 export type AlumniFull = Omit<Alumni, 'school_name' | 'current_status' | 'destination_country'> & { school: SchoolRef; current_placement: Placement | null; placements: Placement[]; status_histories: AlumniHistory[]; updated_at: string }
 export type StudentFull = Student & { school: SchoolRef; histories: StudentHistory[]; parent_consent: boolean | number | string; parent_consent_at: string | null }
 type Kind = 'alumni' | 'students'
-type StudentOverview = { total: number; participating_schools: number; belum_pelatihan: number; aktif_pelatihan: number; selesai_pelatihan: number; sudah_penempatan: number }
-type DashboardOverviewResponse = { data: { students: StudentOverview } }
-
 const config = {
   alumni: { api: '/api/alumni', base: '/dashboard/alumni', heading: 'Data Alumni', noun: 'alumni', icon: GraduationCap },
   students: { api: '/api/active-students', base: '/dashboard/murid-aktif', heading: 'Data Murid Aktif', noun: 'murid', icon: BookOpen },
@@ -73,54 +69,6 @@ function RequestError({ status, message, retry }: { status: unknown; message: st
   return <RequestState kind={status === 403 || status === 404 ? 'permission' : 'error'} title={status === 403 ? 'Akses ditolak' : status === 401 ? 'Sesi berakhir' : status === 404 ? 'Data tidak ditemukan' : 'Data belum dapat dimuat'} message={status === 403 ? 'Akun Anda tidak memiliki izin untuk melihat data ini.' : status === 401 ? 'Masuk kembali untuk melanjutkan.' : status === 404 ? 'Data ini tidak tersedia untuk akun Anda.' : message} action={status === 401 ? <a className="outline-button" href="/auth/login">Kembali ke login</a> : status === 403 || status === 404 ? undefined : <button className="outline-button" type="button" onClick={retry}>Coba lagi</button>} />
 }
 
-function ActiveStudentSummary({ crossSchool, revision }: { crossSchool: boolean; revision: number }) {
-  const [attempt, setAttempt] = useState(0)
-  const requestKey = `${revision}:${attempt}`
-  const [request, setRequest] = useState<{ key: string; result: StudentOverview | null; error: string }>({ key: '', result: null, error: '' })
-  const loading = request.key !== requestKey
-
-  useEffect(() => {
-    const controller = new AbortController()
-    api.get<DashboardOverviewResponse>('/api/dashboard', { signal: controller.signal })
-      .then(({ data }) => {
-        if (!controller.signal.aborted) setRequest({ key: requestKey, result: data.data.students, error: '' })
-      })
-      .catch(cause => {
-        if (!controller.signal.aborted) setRequest({ key: requestKey, result: null, error: errorMessage(cause, 'Ringkasan murid belum dapat dimuat.') })
-      })
-    return () => controller.abort()
-  }, [requestKey])
-
-  if (loading) return <section className="mb-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-5" aria-label="Memuat ringkasan murid aktif" aria-busy="true">
-    {Array.from({ length: 5 }, (_, index) => <article className="dashboard-metric" key={index} aria-hidden="true">
-      <div className="dashboard-metric-head"><span className="h-[42px] w-[42px] rounded-full bg-secondary motion-safe:animate-pulse" /><span className="h-5 w-16 rounded-full bg-secondary motion-safe:animate-pulse" /></div>
-      <span className="mt-[18px] h-8 w-12 rounded bg-secondary motion-safe:animate-pulse" />
-      <span className="mt-2 h-5 w-28 rounded bg-secondary motion-safe:animate-pulse" />
-    </article>)}
-  </section>
-
-  if (request.error || !request.result) return <div className="mb-6"><RequestState compact kind="error" title="Ringkasan belum tersedia" message={request.error || 'Ringkasan murid belum dapat dimuat.'} action={<button className="outline-button" type="button" onClick={() => setAttempt(value => value + 1)}>Coba lagi</button>} /></div>
-
-  const overview = request.result
-  const metrics = crossSchool ? [
-    { label: 'Total Murid Berminat', value: overview.total, badge: 'Data', icon: Users, tone: 'info' as const },
-    { label: 'Sekolah Berpartisipasi', value: overview.participating_schools, badge: 'Sekolah', icon: School, tone: 'neutral' as const },
-    { label: 'Aktif Pelatihan', value: overview.aktif_pelatihan, badge: 'Aktif', icon: BookOpen, tone: 'info' as const },
-    { label: 'Sudah Selesai Pelatihan', value: overview.selesai_pelatihan, badge: 'Selesai', icon: ClipboardCheck, tone: 'success' as const },
-    { label: 'Sudah Mendapat Penempatan', value: overview.sudah_penempatan, badge: 'Penempatan', icon: Flag, tone: 'warning' as const },
-  ] : [
-    { label: 'Total Murid', value: overview.total, badge: 'Data', icon: Users, tone: 'info' as const },
-    { label: 'Belum Pelatihan', value: overview.belum_pelatihan, badge: 'Menunggu', icon: Clock3, tone: 'neutral' as const },
-    { label: 'Aktif Pelatihan', value: overview.aktif_pelatihan, badge: 'Aktif', icon: BookOpen, tone: 'info' as const },
-    { label: 'Sudah Selesai Pelatihan', value: overview.selesai_pelatihan, badge: 'Selesai', icon: ClipboardCheck, tone: 'success' as const },
-    { label: 'Sudah Mendapat Penempatan', value: overview.sudah_penempatan, badge: 'Penempatan', icon: Flag, tone: 'warning' as const },
-  ]
-
-  return <section aria-label="Ringkasan murid aktif" className="mb-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-5">
-    {metrics.map(metric => <DashboardMetricCard key={metric.label} {...metric} value={metric.value.toLocaleString('id-ID')} />)}
-  </section>
-}
-
 export function RecordsPage({ kind }: { kind: Kind }) {
   const user = useOutletContext<User>()
   const cfg = config[kind]
@@ -149,8 +97,8 @@ export function RecordsPage({ kind }: { kind: Kind }) {
   const headerAction = user.role === 'petugas_sekolah' && !centeredStudentEmpty ? <Link className="primary-button" to={createPath}><Plus size={17} aria-hidden="true" />{addLabel}</Link> : undefined
   return <section className="records-page">
     {kind === 'students' ? <>
-      <div className="mb-4 flex min-h-11 items-start justify-end"><h1 className="sr-only">{cfg.heading}</h1>{headerAction}</div>
-      <ActiveStudentSummary crossSchool={user.role !== 'petugas_sekolah'} revision={revision} />
+      <h1 className="sr-only">{cfg.heading}</h1>
+      {headerAction && <div className="mb-4 flex min-h-11 items-start justify-end">{headerAction}</div>}
       <form className="mb-6 flex max-w-[760px] flex-col gap-3 sm:flex-row sm:items-end" role="search" onSubmit={submit}>
         <label className="min-w-0 flex-1 text-sm font-bold leading-5" htmlFor="record-search">
           Cari nama murid
