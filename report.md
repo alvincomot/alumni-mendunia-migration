@@ -514,3 +514,45 @@ UNSLOP         PASS - gradient 0, glass 0, icon 0, fake data 0, invented logo 0
 FINAL          PASS
 ```
 
+---
+
+## RYUX Management Dialog Refinement - 2026-12-05
+
+Manajemen Pengguna dan Manajemen Sekolah dipadatkan kembali menjadi pola daftar administrasi yang fokus. Penanda internal `Wajib ganti kata sandi` tidak lagi ditampilkan pada tabel pengguna. Form undangan pengguna, edit profil, tambah sekolah, dan detail sekolah dipindahkan ke dialog terkontrol tanpa mengubah endpoint, payload, izin, filter, pagination, atau business rule. Tabel sekolah mengikuti komposisi tabel pengguna dan hanya memiliki satu aksi `Detail`; dialog detail tetap menyediakan edit profil sekolah, aktivasi/nonaktivasi sekolah, serta aktivasi/nonaktivasi akun sekolah sesuai kondisi yang sudah ada.
+
+### State matrix
+
+| Area | Loading | Error | Success | Permission |
+|---|---|---|---|---|
+| Undang pengguna | tombol `Mengirim...` dan form nonaktif | pesan API/validasi pada dialog, fokus ke field pertama | dialog ditutup dan daftar dimuat ulang | hanya Admin Dinas |
+| Edit profil | tombol `Menyimpan...` dan form nonaktif | pesan API/validasi pada dialog | dialog ditutup dan daftar dimuat ulang | mengikuti akses halaman pengguna |
+| Tambah/edit sekolah | tombol `Menyimpan...` dan form nonaktif | pesan API/validasi pada dialog, fokus ke field pertama | dialog ditutup dan daftar dimuat ulang | mutasi hanya Admin Dinas |
+| Status sekolah/akun | tombol konfirmasi nonaktif selama request | dialog konfirmasi mempertahankan konteks dan menampilkan pesan API | status pada dialog diperbarui lalu daftar dimuat ulang | kontrol tidak dirender untuk pengguna read-only |
+| Daftar | skeleton existing | error/retry existing | tabel desktop dan kartu mobile | label `Hanya baca` pada sekolah bila bukan Admin Dinas |
+
+### Verification
+
+- `npm run build` - PASS.
+- `npm run lint` - PASS.
+- `npm test` - PASS, 14/14.
+- `SCREEN_FILTER=schools,users node tests/complete-design-qa.mjs` - PASS untuk Manajemen Sekolah dan Manajemen Pengguna pada 320, 390, 768, 1280, 1440, dan 1920 px.
+- Dialog undangan pengguna dan detail sekolah diukur khusus pada 320, 390, 768, dan 1280 px; tidak melewati viewport.
+- Fokus awal, validasi field pertama, Escape, focus return ke trigger yang tepat, nested status confirmation, target minimum, typography, dan token contrast - PASS.
+- Matriks seluruh aplikasi berhenti pada isu lama di luar scope: tiga elemen `<small>` 11,2 px pada Monitoring Health 320 px. Halaman itu tidak diubah pada pekerjaan ini.
+- `ryux scan` - NOT VERIFIED: salinan CLI tidak tersedia di skill/workspace dan `npx --no-install` menolak menjalankan paket yang tidak terpasang. Evaluasi menggunakan DESIGN.md, DESIGN_SYSTEM.md, SCREEN_SPECIFICATIONS.md, source aplikasi, render Playwright, dan standar RYUX.
+
+```text
+PRODUCT        PASS - endpoint, payload, permission, filter, pagination, dan business rule existing dipertahankan
+UX             PASS - aksi sekunder dipindahkan ke dialog dan tiap baris sekolah memiliki satu entry point Detail
+CONTENT        PASS - label tindakan eksplisit; status kata sandi internal tidak dipaparkan pada tabel
+UI             PASS - komposisi tabel konsisten dan dialog memakai komponen existing
+DESIGN SYSTEM  PASS - reuse Modal, FormField, StatusBadge, RequestState, MobileRecord, dan button styles
+ACCESSIBILITY  PASS - title/description dialog, focus trap, focus return, validasi terhubung, dan target kontrol diverifikasi
+RESPONSIVE     PASS - halaman dan dialog scope lulus pada 320/390/768/1280 serta matriks tambahan 1440/1920
+EDGE CASES     PASS - loading, validation, API error, nested confirmation, success refresh, dan read-only state dipertahankan
+CODE QUALITY   PASS - build, lint, 14 unit/integration tests, dan focused Playwright QA lulus
+VISUAL QA      NOT VERIFIED - render Playwright lulus tetapi mandatory RYUX scan tidak tersedia
+UNSLOP         PASS - tidak ada fake metric, gradient, glass, dekorasi, atau aksi ambigu baru
+FINAL          NOT VERIFIED
+```
+
