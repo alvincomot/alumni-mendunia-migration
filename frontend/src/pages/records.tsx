@@ -231,11 +231,10 @@ export function RecordDetail({ kind }: { kind: Kind }) {
       <PageHeader title={record.full_name} context={`${kind === 'students' ? 'Detail murid aktif' : 'Detail alumni'}${!canWrite ? ' · Akses hanya baca' : ''}`} />
       {kind === 'alumni' ? <AlumniDetail record={record as AlumniFull} canWrite={canWrite} onSaved={save} /> : <StudentDetail
         record={record as StudentFull}
-        identityAction={canWrite ? <button ref={editTriggerRef} className="primary-button" type="button" aria-expanded={editing} aria-controls="student-inline-editor" onClick={toggleStudentEditor}>{editing ? 'Tutup edit' : 'Edit data murid'}</button> : undefined}
+        identityAction={canWrite ? <button ref={editTriggerRef} className="outline-button" type="button" aria-expanded={editing} aria-controls="student-inline-editor" onClick={toggleStudentEditor}>{editing ? 'Tutup edit' : 'Edit data murid'}</button> : undefined}
         editor={canWrite && editing ? <div ref={editRegionRef} id="student-inline-editor" className="inline-editor" role="region" aria-label="Edit data murid" tabIndex={-1}><StudentForm initial={record as StudentFull} onSaved={() => closeStudentEditor(true)} onCancel={() => closeStudentEditor()} /></div> : undefined}
-        programActions={canWrite ? <div className="flex flex-wrap justify-end gap-2"><StudentTrainingAction student={record as StudentFull} onSaved={save} /><button ref={placementTriggerRef} className="primary-button" type="button" aria-expanded={editingPlacement} aria-controls="student-placement-editor" onClick={toggleStudentPlacementEditor}>{editingPlacement ? 'Tutup edit' : 'Edit penempatan'}</button></div> : undefined}
+        programActions={canWrite ? <div className="flex flex-wrap justify-end gap-2"><StudentTrainingAction student={record as StudentFull} onSaved={save} /><button ref={placementTriggerRef} className="outline-button" type="button" aria-expanded={editingPlacement} aria-controls="student-placement-editor" onClick={toggleStudentPlacementEditor}>{editingPlacement ? 'Tutup edit' : 'Edit penempatan'}</button><StudentDeleteAction student={record as StudentFull} onDeleted={() => navigate(cfg.base, { replace: true })} /></div> : undefined}
         programEditor={canWrite && editingPlacement ? <div ref={placementRegionRef} id="student-placement-editor" className="inline-editor" role="region" aria-label="Edit penempatan murid" tabIndex={-1}><StudentPlacementForm initial={record as StudentFull} onSaved={() => closeStudentPlacementEditor(true)} onCancel={() => closeStudentPlacementEditor()} /></div> : undefined}
-        deleteAction={canWrite ? <StudentDeleteAction student={record as StudentFull} onDeleted={() => navigate(cfg.base, { replace: true })} /> : undefined}
       />}
     </>}
   </section>
@@ -309,14 +308,14 @@ function AlumniHistory({ record, canWrite, onSaved }: { record: AlumniFull; canW
 }
 function PlacementStatusHistory({ entries }: { entries: AlumniHistory[] }) {
   if (entries.length === 0) return <p className="history-empty">Belum ada riwayat status untuk penempatan ini.</p>
-  return <ol className="placement-status-history" aria-label="Perubahan status, dari yang paling awal">{entries.map(entry => <li key={entry.id}>
+  return <ol className="placement-status-history history-scroll" aria-label="Perubahan status, dari yang paling awal" tabIndex={entries.length > 3 ? 0 : undefined}>{entries.map(entry => <li key={entry.id}>
     <div className="history-head"><strong>Status penempatan</strong><time dateTime={entry.changed_at}>{historyDate(entry.changed_at)}</time></div>
     <p>{stateLabel(entry.old_status)} <span aria-hidden="true">→</span><span className="sr-only"> menjadi </span> {stateLabel(entry.new_status)}</p>
     <small>Oleh {entry.actor_name || 'Pengguna tidak tersedia'}</small>
     {entry.note && <p className="history-note">{entry.note}</p>}
   </li>)}</ol>
 }
-function StudentDetail({ record, identityAction, editor, programActions, programEditor, deleteAction }: { record: StudentFull; identityAction?: ReactNode; editor?: ReactNode; programActions?: ReactNode; programEditor?: ReactNode; deleteAction?: ReactNode }) {
+function StudentDetail({ record, identityAction, editor, programActions, programEditor }: { record: StudentFull; identityAction?: ReactNode; editor?: ReactNode; programActions?: ReactNode; programEditor?: ReactNode }) {
   const histories = record.histories ?? []
   return <div className="alumni-detail-sections">
     <section aria-labelledby="student-identity-heading" className="detail-card alumni-detail-card">
@@ -351,13 +350,12 @@ function StudentDetail({ record, identityAction, editor, programActions, program
     <section aria-labelledby="student-history-heading" className="detail-card alumni-detail-card history-card">
       <DetailSectionHeading id="student-history-heading" icon="history">Riwayat perubahan</DetailSectionHeading>
       <p className="history-supporting">Nilai sebelum dan sesudah ditampilkan berurutan. Waktu menggunakan WIB.</p>
-      {histories.length === 0 ? <p className="history-empty">Belum ada riwayat perubahan yang tercatat.</p> : <ol className="placement-status-history" aria-label="Riwayat perubahan murid, dari yang paling awal">{histories.map(entry => <li key={entry.id}>
+      {histories.length === 0 ? <p className="history-empty">Belum ada riwayat perubahan yang tercatat.</p> : <ol className="placement-status-history history-scroll" aria-label="Riwayat perubahan murid, dari yang paling awal" tabIndex={histories.length > 3 ? 0 : undefined}>{histories.map(entry => <li key={entry.id}>
         <div className="history-head"><strong>{studentHistoryLabels[entry.change_type] ?? entry.change_type.replaceAll('_', ' ')}</strong><time dateTime={entry.changed_at}>{historyDate(entry.changed_at)}</time></div>
         <p>{studentHistoryValue(entry.change_type, entry.old_value)} <span aria-hidden="true">→</span><span className="sr-only"> menjadi </span> {studentHistoryValue(entry.change_type, entry.new_value)}</p>
         <small>Oleh {entry.actor_name || 'Pengguna tidak tersedia'}</small>
       </li>)}</ol>}
     </section>
 
-    {deleteAction && <div className="flex justify-end border-t border-border pt-6">{deleteAction}</div>}
   </div>
 }
