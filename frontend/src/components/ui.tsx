@@ -146,17 +146,18 @@ type ModalProps = {
   description?: string
   children: ReactNode
   size?: 'sm' | 'md'
+  variant?: 'default' | 'management'
   returnFocusRef?: RefObject<HTMLElement | null>
 }
 
-export function Modal({ trigger, open, onOpenChange, title, description, children, size = 'sm', returnFocusRef }: ModalProps) {
+export function Modal({ trigger, open, onOpenChange, title, description, children, size = 'sm', variant = 'default', returnFocusRef }: ModalProps) {
   const returnFocus = useRef<HTMLElement | null>(null)
   return <Dialog.Root open={open} onOpenChange={onOpenChange}>
     {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
     <Dialog.Portal>
       <Dialog.Overlay className="dialog-overlay" />
       <Dialog.Content
-        className={`dialog-content dialog-${size}`}
+        className={`dialog-content dialog-${size}${variant === 'management' ? ' dialog-management' : ''}`}
         onOpenAutoFocus={() => { returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null }}
         onCloseAutoFocus={event => {
           const target = returnFocusRef?.current ?? returnFocus.current
