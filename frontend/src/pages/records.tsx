@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, GraduationCap, Plus, Search } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react'
 import { DataSkeleton, MobileRecord, MobileRecordList, PageHeader, RequestState, StatusBadge, type StatusTone } from '../components/ui'
 import { DashboardIcon, type DashboardIconName } from '../components/dashboard-icon'
 import { api, errorMessage, type User } from '../lib/api'
 import { InitialPlacementForm } from './alumni-form'
-import { StudentForm } from './student-form'
+import { StudentForm, StudentPlacementForm } from './student-form'
 import { StudentDeleteAction } from './student-delete'
 import { StudentTrainingAction } from './student-training-action'
 import { AlumniIdentityEditor, AlumniListStatusAction, AlumniPlacementEditor } from './alumni-actions'
@@ -22,8 +22,8 @@ export type AlumniFull = Omit<Alumni, 'school_name' | 'current_status' | 'destin
 export type StudentFull = Student & { school: SchoolRef; histories: StudentHistory[]; parent_consent: boolean | number | string; parent_consent_at: string | null }
 type Kind = 'alumni' | 'students'
 const config = {
-  alumni: { api: '/api/alumni', base: '/dashboard/alumni', heading: 'Data Alumni', noun: 'alumni', icon: GraduationCap },
-  students: { api: '/api/active-students', base: '/dashboard/murid-aktif', heading: 'Data Murid Aktif', noun: 'murid', icon: BookOpen },
+  alumni: { api: '/api/alumni', base: '/dashboard/alumni', heading: 'Data Alumni', noun: 'alumni' },
+  students: { api: '/api/active-students', base: '/dashboard/murid-aktif', heading: 'Data Murid Aktif', noun: 'murid' },
 } as const
 const statusLabels: Record<string, string> = {
   persiapan_berangkat: 'Persiapan berangkat', aktif_bekerja: 'Aktif bekerja', selesai_kontrak: 'Selesai kontrak', batal_berangkat: 'Batal berangkat',
@@ -90,7 +90,6 @@ export function RecordsPage({ kind }: { kind: Kind }) {
   }, [cfg.api, page, search, requestKey])
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const query = String(new FormData(event.currentTarget).get('q') ?? '').trim(); setParams(query ? { q: query } : {}) }
   function go(next: number) { setParams({ ...(search ? { q: search } : {}), page: String(next) }) }
-  const Icon = cfg.icon
   const createPath = kind === 'students' ? '/dashboard/murid-aktif/new' : '/dashboard/alumni/new'
   const addLabel = kind === 'students' ? 'Tambah Murid' : 'Tambah Alumni'
   const centeredStudentEmpty = kind === 'students' && !search && !loading && !error && (!result || result.data.length === 0)
@@ -110,7 +109,8 @@ export function RecordsPage({ kind }: { kind: Kind }) {
         <div className="flex gap-2"><button className="primary-button flex-1 sm:flex-none" type="submit">Terapkan</button><button className="outline-button flex-1 sm:flex-none" type="button" disabled={!search} onClick={() => setParams({})}>Reset</button></div>
       </form>
     </> : <>
-      <PageHeader title={cfg.heading} context={user.school_name || (user.role === 'viewer_dinas' ? 'Seluruh sekolah · akses hanya baca' : 'Seluruh sekolah')} icon={<Icon size={23} aria-hidden="true" />} actions={headerAction} />
+      <h1 className="sr-only">{cfg.heading}</h1>
+      {headerAction && <div className="mb-4 flex min-h-11 items-start justify-end">{headerAction}</div>}
       <form className="records-search" role="search" onSubmit={submit}><label htmlFor="record-search">Cari nama {cfg.noun}</label><div><Search size={18} aria-hidden="true" /><input key={search} id="record-search" name="q" type="search" defaultValue={search} maxLength={150} placeholder={`Masukkan nama ${cfg.noun}`} /><button className="primary-button" type="submit">Terapkan</button></div></form>
     </>}
     {loading ? <DataSkeleton label={`Memuat data ${cfg.noun}...`} /> : error ? <RequestError {...error} retry={() => setRevision(value => value + 1)} /> : !result || result.data.length === 0 ? <RequestState kind="empty" title={search ? `Tidak ada ${cfg.noun} yang cocok` : `Belum ada data ${cfg.noun}`} message={search ? `Tidak ditemukan hasil untuk “${search}”. Ubah atau hapus kata pencarian.` : `Data ${cfg.noun} belum tersedia untuk cakupan akun Anda.`} layout={kind === 'students' && !search ? 'centered' : 'inline'} icon={kind === 'students' && !search ? false : undefined} action={search ? <button className="outline-button" type="button" onClick={() => setParams({})}>Hapus pencarian</button> : user.role === 'petugas_sekolah' ? <Link className="primary-button" to={createPath}>{kind === 'students' && <Plus size={17} aria-hidden="true" />}{addLabel}</Link> : undefined} /> : <>
@@ -121,9 +121,9 @@ export function RecordsPage({ kind }: { kind: Kind }) {
   </section>
 }
 function AlumniRow({ record, canWrite, onSaved }: { record: Alumni; canWrite: boolean; onSaved: () => void }) { return <tr><td className="name-cell">{record.full_name}</td><td>{record.graduation_year}</td><td>{record.major}</td><td>{record.school_name}</td><td>{label(record.destination_country)}</td><td><StatusBadge tone={tone(record.current_status)}>{stateLabel(record.current_status)}</StatusBadge></td><td><div className="table-row-actions"><Link className="outline-button table-action" to={`/dashboard/alumni/${record.id}`} aria-label={`Lihat detail ${record.full_name}`}>Detail</Link>{canWrite && <AlumniListStatusAction alumniId={record.id} alumniName={record.full_name} status={record.current_status} onSaved={onSaved} />}</div></td></tr> }
-function StudentRow({ record, canWrite, onSaved }: { record: Student; canWrite: boolean; onSaved: () => void }) { return <tr><td className="name-cell">{record.full_name}{!canWrite && <span className="table-note">{record.school_name}</span>}</td><td>{record.skill_concentration}</td><td>{record.grade}</td><td>{booleanLabel(record.kjp_status)}</td><td><StatusBadge tone={tone(record.training_status)}>{stateLabel(record.training_status)}</StatusBadge></td><td>{label(record.provider_name)}</td><td><StatusBadge tone={tone(record.placement_status)}>{stateLabel(record.placement_status)}</StatusBadge></td><td>{record.data_year}</td><td><div className="table-row-actions"><Link className="outline-button table-action" to={`/dashboard/murid-aktif/${record.id}`}>Detail</Link>{canWrite && <StudentTrainingAction student={record} onSaved={onSaved} />}{canWrite && <StudentDeleteAction student={record} triggerLabel="Hapus" onDeleted={onSaved} />}</div></td></tr> }
+function StudentRow({ record, canWrite, onSaved }: { record: Student; canWrite: boolean; onSaved: () => void }) { return <tr><td className="name-cell">{record.full_name}{!canWrite && <span className="table-note">{record.school_name}</span>}</td><td>{record.skill_concentration}</td><td>{record.grade}</td><td>{booleanLabel(record.kjp_status)}</td><td><StatusBadge tone={tone(record.training_status)}>{stateLabel(record.training_status)}</StatusBadge></td><td>{label(record.provider_name)}</td><td><StatusBadge tone={tone(record.placement_status)}>{stateLabel(record.placement_status)}</StatusBadge></td><td>{record.data_year}</td><td><div className="table-row-actions"><Link className="outline-button table-action" to={`/dashboard/murid-aktif/${record.id}`}>Detail</Link>{canWrite && <StudentTrainingAction student={record} onSaved={onSaved} />}</div></td></tr> }
 function AlumniMobile({ record, canWrite, onSaved }: { record: Alumni; canWrite: boolean; onSaved: () => void }) { return <MobileRecord><div className="mobile-record-heading"><div><h2>{record.full_name}</h2><p>{record.school_name}</p></div><StatusBadge tone={tone(record.current_status)}>{stateLabel(record.current_status)}</StatusBadge></div><dl><div><dt>Angkatan</dt><dd>{record.graduation_year}</dd></div><div><dt>Jurusan</dt><dd>{record.major}</dd></div><div><dt>Negara tujuan</dt><dd>{label(record.destination_country)}</dd></div></dl><div className="mobile-record-actions"><Link className="outline-button" to={`/dashboard/alumni/${record.id}`}>Lihat detail</Link>{canWrite && <AlumniListStatusAction alumniId={record.id} alumniName={record.full_name} status={record.current_status} onSaved={onSaved} />}</div></MobileRecord> }
-function StudentMobile({ record, canWrite, onSaved }: { record: Student; canWrite: boolean; onSaved: () => void }) { return <MobileRecord><div className="mobile-record-heading"><div><h2>{record.full_name}</h2><p>{record.school_name}</p></div><StatusBadge tone={tone(record.training_status)}>{stateLabel(record.training_status)}</StatusBadge></div><dl><div><dt>Konsentrasi</dt><dd>{record.skill_concentration}</dd></div><div><dt>Kelas</dt><dd>{record.grade}</dd></div><div><dt>Status KJP</dt><dd>{booleanLabel(record.kjp_status)}</dd></div><div><dt>Penempatan</dt><dd>{stateLabel(record.placement_status)}</dd></div><div><dt>LKP/SO/P3MI</dt><dd>{label(record.provider_name)}</dd></div><div><dt>Tahun pendataan</dt><dd>{record.data_year}</dd></div></dl><div className="mobile-record-actions"><Link className="outline-button" to={`/dashboard/murid-aktif/${record.id}`}>Lihat detail</Link>{canWrite && <StudentTrainingAction student={record} onSaved={onSaved} />}{canWrite && <StudentDeleteAction student={record} triggerLabel="Hapus" onDeleted={onSaved} />}</div></MobileRecord> }
+function StudentMobile({ record, canWrite, onSaved }: { record: Student; canWrite: boolean; onSaved: () => void }) { return <MobileRecord><div className="mobile-record-heading"><div><h2>{record.full_name}</h2><p>{record.school_name}</p></div><StatusBadge tone={tone(record.training_status)}>{stateLabel(record.training_status)}</StatusBadge></div><dl><div><dt>Konsentrasi</dt><dd>{record.skill_concentration}</dd></div><div><dt>Kelas</dt><dd>{record.grade}</dd></div><div><dt>Status KJP</dt><dd>{booleanLabel(record.kjp_status)}</dd></div><div><dt>Penempatan</dt><dd>{stateLabel(record.placement_status)}</dd></div><div><dt>LKP/SO/P3MI</dt><dd>{label(record.provider_name)}</dd></div><div><dt>Tahun pendataan</dt><dd>{record.data_year}</dd></div></dl><div className="mobile-record-actions"><Link className="outline-button" to={`/dashboard/murid-aktif/${record.id}`}>Lihat detail</Link>{canWrite && <StudentTrainingAction student={record} onSaved={onSaved} />}</div></MobileRecord> }
 
 export function RecordDetail({ kind }: { kind: Kind }) {
   const user = useOutletContext<User>()
@@ -133,8 +133,11 @@ export function RecordDetail({ kind }: { kind: Kind }) {
   const [request, setRequest] = useState<{ key: string; record: AlumniFull | StudentFull | null; error: { status: unknown; message: string } | null }>({ key: '', record: null, error: null })
   const [revision, setRevision] = useState(0)
   const [editing, setEditing] = useState(false)
+  const [editingPlacement, setEditingPlacement] = useState(false)
   const editTriggerRef = useRef<HTMLButtonElement>(null)
   const editRegionRef = useRef<HTMLDivElement>(null)
+  const placementTriggerRef = useRef<HTMLButtonElement>(null)
+  const placementRegionRef = useRef<HTMLDivElement>(null)
   const requestKey = `${kind}:${id}:${revision}`
   const loading = request.key !== requestKey
   const record = loading ? null : request.record
@@ -156,6 +159,16 @@ export function RecordDetail({ kind }: { kind: Kind }) {
     if (saved) setRevision(value => value + 1)
     requestAnimationFrame(() => editTriggerRef.current?.focus())
   }
+  function toggleStudentPlacementEditor() {
+    const next = !editingPlacement
+    setEditingPlacement(next)
+    requestAnimationFrame(() => (next ? placementRegionRef.current : placementTriggerRef.current)?.focus())
+  }
+  function closeStudentPlacementEditor(saved = false) {
+    setEditingPlacement(false)
+    if (saved) setRevision(value => value + 1)
+    requestAnimationFrame(() => placementTriggerRef.current?.focus())
+  }
   const canWrite = user.role === 'petugas_sekolah'
   const save = () => setRevision(value => value + 1)
   return <section className="record-detail">
@@ -166,7 +179,8 @@ export function RecordDetail({ kind }: { kind: Kind }) {
         record={record as StudentFull}
         identityAction={canWrite ? <button ref={editTriggerRef} className="primary-button" type="button" aria-expanded={editing} aria-controls="student-inline-editor" onClick={toggleStudentEditor}>{editing ? 'Tutup edit' : 'Edit data murid'}</button> : undefined}
         editor={canWrite && editing ? <div ref={editRegionRef} id="student-inline-editor" className="inline-editor" role="region" aria-label="Edit data murid" tabIndex={-1}><StudentForm initial={record as StudentFull} onSaved={() => closeStudentEditor(true)} onCancel={() => closeStudentEditor()} /></div> : undefined}
-        programActions={canWrite ? <StudentTrainingAction student={record as StudentFull} onSaved={save} /> : undefined}
+        programActions={canWrite ? <div className="flex flex-wrap justify-end gap-2"><StudentTrainingAction student={record as StudentFull} onSaved={save} /><button ref={placementTriggerRef} className="primary-button" type="button" aria-expanded={editingPlacement} aria-controls="student-placement-editor" onClick={toggleStudentPlacementEditor}>{editingPlacement ? 'Tutup edit' : 'Edit penempatan'}</button></div> : undefined}
+        programEditor={canWrite && editingPlacement ? <div ref={placementRegionRef} id="student-placement-editor" className="inline-editor" role="region" aria-label="Edit penempatan murid" tabIndex={-1}><StudentPlacementForm initial={record as StudentFull} onSaved={() => closeStudentPlacementEditor(true)} onCancel={() => closeStudentPlacementEditor()} /></div> : undefined}
         deleteAction={canWrite ? <StudentDeleteAction student={record as StudentFull} onDeleted={() => navigate(cfg.base, { replace: true })} /> : undefined}
       />}
     </>}
@@ -248,7 +262,7 @@ function PlacementStatusHistory({ entries }: { entries: AlumniHistory[] }) {
     {entry.note && <p className="history-note">{entry.note}</p>}
   </li>)}</ol>
 }
-function StudentDetail({ record, identityAction, editor, programActions, deleteAction }: { record: StudentFull; identityAction?: ReactNode; editor?: ReactNode; programActions?: ReactNode; deleteAction?: ReactNode }) {
+function StudentDetail({ record, identityAction, editor, programActions, programEditor, deleteAction }: { record: StudentFull; identityAction?: ReactNode; editor?: ReactNode; programActions?: ReactNode; programEditor?: ReactNode; deleteAction?: ReactNode }) {
   const histories = record.histories ?? []
   return <div className="alumni-detail-sections">
     <section aria-labelledby="student-identity-heading" className="detail-card alumni-detail-card">
@@ -277,7 +291,7 @@ function StudentDetail({ record, identityAction, editor, programActions, deleteA
         <IconInfo icon="flag" title="Negara penempatan" empty={!record.placement_country}>{label(record.placement_country)}</IconInfo>
         <IconInfo icon="calendar" title="Tanggal penempatan" empty={!record.placement_date}>{date(record.placement_date)}</IconInfo>
       </dl>
-      {programActions && <div className="detail-editor"><div className="detail-editor-trigger">{programActions}</div></div>}
+      {(programActions || programEditor) && <div className="detail-editor">{programActions && <div className="detail-editor-trigger">{programActions}</div>}{programEditor}</div>}
     </section>
 
     <section aria-labelledby="student-history-heading" className="detail-card alumni-detail-card history-card">
