@@ -41,10 +41,10 @@ test('Detail Alumni editors and status validation remain reachable without mutat
     await assert.rejects(page.getByRole('region', { name: 'Edit penempatan alumni' }).waitFor({ state: 'visible', timeout: 500 }))
 
     await page.getByRole('button', { name: /^Selesaikan Kontrak:/ }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Ya, konfirmasi' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Selesaikan Kontrak', exact: true }).click()
     await page.getByText('Tanggal selesai kontrak wajib diisi.').waitFor()
     await page.getByRole('dialog').getByLabel('Tanggal selesai kontrak (wajib)').fill('2100-01-01')
-    await page.getByRole('dialog').getByRole('button', { name: 'Ya, konfirmasi' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Selesaikan Kontrak', exact: true }).click()
     await page.getByText('Tanggal selesai kontrak tidak boleh melewati hari ini.').first().waitFor()
     assert.equal(await page.getByText(/The contract end date field/i).count(), 0)
     await page.getByRole('dialog').getByRole('button', { name: 'Kembali' }).click()
