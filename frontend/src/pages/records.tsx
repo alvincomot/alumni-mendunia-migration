@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react
 import { DataSkeleton, MobileRecord, MobileRecordList, PageHeader, RequestState, StatusBadge, type StatusTone } from '../components/ui'
 import { DashboardIcon, type DashboardIconName } from '../components/dashboard-icon'
 import { api, errorMessage, type User } from '../lib/api'
+import { countryNames } from '../lib/countries'
 import { InitialPlacementForm } from './alumni-form'
 import { StudentForm, StudentPlacementForm } from './student-form'
 import { StudentDeleteAction } from './student-delete'
@@ -29,6 +30,19 @@ const statusLabels: Record<string, string> = {
   persiapan_berangkat: 'Persiapan berangkat', aktif_bekerja: 'Aktif bekerja', selesai_kontrak: 'Selesai kontrak', batal_berangkat: 'Batal berangkat',
   belum_pelatihan: 'Belum pelatihan', aktif_pelatihan: 'Aktif pelatihan', selesai_pelatihan: 'Sudah selesai pelatihan', belum: 'Belum', sudah: 'Sudah',
 }
+const placementFilterOptions = [
+  ['unplaced', 'Belum ada penempatan'],
+  ['persiapan_berangkat', 'Persiapan berangkat'],
+  ['aktif_bekerja', 'Aktif bekerja'],
+  ['selesai_kontrak', 'Selesai kontrak'],
+  ['batal_berangkat', 'Batal berangkat'],
+] as const
+const trainingFilterOptions = [
+  ['belum_pelatihan', 'Belum pelatihan'],
+  ['aktif_pelatihan', 'Aktif pelatihan'],
+  ['selesai_pelatihan', 'Sudah selesai pelatihan'],
+] as const
+const filterControlClass = 'mt-2 min-h-11 w-full min-w-0 rounded-control border border-[#7a8794] bg-white px-[11px] py-[9px] text-sm font-normal text-foreground'
 function label(value: string | null | undefined) { return value ? statusLabels[value] ?? value : 'Belum dicatat' }
 function stateLabel(value: string | null | undefined) { return value ? statusLabels[value] ?? 'Status tidak dikenal' : 'Belum dicatat' }
 function tone(value: string | null | undefined): StatusTone { return value === 'aktif_bekerja' || value === 'selesai_pelatihan' || value === 'sudah' ? 'success' : value === 'persiapan_berangkat' || value === 'aktif_pelatihan' ? 'warning' : value === 'batal_berangkat' ? 'danger' : value ? 'neutral' : 'info' }
@@ -74,46 +88,86 @@ export function RecordsPage({ kind }: { kind: Kind }) {
   const cfg = config[kind]
   const [params, setParams] = useSearchParams()
   const search = params.get('q') || ''
+  const country = kind === 'alumni' ? params.get('country') || '' : ''
+  const placementStatus = kind === 'alumni' ? params.get('status') || '' : ''
+  const trainingStatus = kind === 'students' ? params.get('training_status') || '' : ''
+  const grade = kind === 'students' ? params.get('grade') || '' : ''
   const page = Math.max(1, Number(params.get('page')) || 1)
   const [request, setRequest] = useState<{ key: string; result: Page<Alumni | Student> | null; error: { status: unknown; message: string } | null }>({ key: '', result: null, error: null })
   const [revision, setRevision] = useState(0)
-  const requestKey = `${kind}:${page}:${search}:${revision}`
+  const requestKey = `${kind}:${page}:${search}:${country}:${placementStatus}:${trainingStatus}:${grade}:${revision}`
   const loading = request.key !== requestKey
   const result = loading ? null : request.result
   const error = loading ? null : request.error
   useEffect(() => {
     const controller = new AbortController()
-    api.get<Page<Alumni | Student>>(cfg.api, { params: { page, ...(search ? { q: search } : {}) }, signal: controller.signal })
+    const query = {
+      page,
+      ...(search ? { q: search } : {}),
+      ...(country ? { country } : {}),
+      ...(placementStatus ? { status: placementStatus } : {}),
+      ...(trainingStatus ? { training_status: trainingStatus } : {}),
+      ...(grade ? { grade } : {}),
+    }
+    api.get<Page<Alumni | Student>>(cfg.api, { params: query, signal: controller.signal })
       .then(({ data }) => { if (!controller.signal.aborted) setRequest({ key: requestKey, result: data, error: null }) })
       .catch(cause => { if (!controller.signal.aborted) setRequest({ key: requestKey, result: null, error: { status: errorStatus(cause), message: errorMessage(cause, 'Periksa koneksi lalu coba kembali.') } }) })
     return () => controller.abort()
-  }, [cfg.api, page, search, requestKey])
-  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const query = String(new FormData(event.currentTarget).get('q') ?? '').trim(); setParams(query ? { q: query } : {}) }
-  function go(next: number) { setParams({ ...(search ? { q: search } : {}), page: String(next) }) }
+  }, [cfg.api, country, grade, page, placementStatus, requestKey, search, trainingStatus])
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const next = new URLSearchParams()
+    for (const key of ['q', 'country', 'status', 'training_status', 'grade']) {
+      const value = String(data.get(key) ?? '').trim()
+      if (value) next.set(key, value)
+    }
+    setParams(next)
+  }
+  function go(nextPage: number) {
+    const next = new URLSearchParams(params)
+    if (nextPage <= 1) next.delete('page')
+    else next.set('page', String(nextPage))
+    setParams(next)
+  }
   const createPath = kind === 'students' ? '/dashboard/murid-aktif/new' : '/dashboard/alumni/new'
   const addLabel = kind === 'students' ? 'Tambah Murid' : 'Tambah Alumni'
-  const centeredStudentEmpty = kind === 'students' && !search && !loading && !error && (!result || result.data.length === 0)
-  const headerAction = user.role === 'petugas_sekolah' && !centeredStudentEmpty ? <Link className="primary-button" to={createPath}><Plus size={17} aria-hidden="true" />{addLabel}</Link> : undefined
+  const activeFilterCount = [search, country, placementStatus, trainingStatus, grade].filter(Boolean).length
+  const hasFilters = activeFilterCount > 0
+  const centeredStudentEmpty = kind === 'students' && !hasFilters && !loading && !error && (!result || result.data.length === 0)
+  const headerAction = user.role === 'petugas_sekolah' && !centeredStudentEmpty ? <Link className="primary-button shrink-0 whitespace-nowrap" to={createPath}><Plus size={17} aria-hidden="true" />{addLabel}</Link> : undefined
   return <section className="records-page">
-    {kind === 'students' ? <>
-      <h1 className="sr-only">{cfg.heading}</h1>
-      {headerAction && <div className="mb-4 flex min-h-11 items-start justify-end">{headerAction}</div>}
-      <form className="mb-6 flex max-w-[760px] flex-col gap-3 sm:flex-row sm:items-end" role="search" onSubmit={submit}>
-        <label className="min-w-0 flex-1 text-sm font-bold leading-5" htmlFor="record-search">
-          Cari nama murid
-          <span className="relative mt-2 block">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />
-            <input className="min-h-11 w-full min-w-0 rounded-control border border-input bg-white py-[9px] pl-10 pr-[11px] text-sm font-normal text-foreground" key={search} id="record-search" name="q" type="search" defaultValue={search} maxLength={100} placeholder="Masukkan nama murid" />
-          </span>
+    <h1 className="sr-only">{cfg.heading}</h1>
+    <form className="mb-6 grid grid-cols-1 items-end gap-3 rounded-panel border border-border bg-white p-4 shadow-surface sm:grid-cols-2 xl:grid-cols-[minmax(180px,1.2fr)_minmax(140px,0.8fr)_minmax(120px,0.7fr)_auto]" role="search" onSubmit={submit}>
+      <label className="min-w-0 text-sm font-bold leading-5 sm:col-span-2 xl:col-span-1" htmlFor={`${kind}-record-search`}>
+        Cari nama {cfg.noun}
+        <span className="relative mt-2 block">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} aria-hidden="true" />
+          <input className={`${filterControlClass} !mt-0 pl-10`} key={search} id={`${kind}-record-search`} name="q" type="search" defaultValue={search} maxLength={100} placeholder={`Masukkan nama ${cfg.noun}`} />
+        </span>
+      </label>
+      {kind === 'alumni' ? <>
+        <label className="min-w-0 text-sm font-bold leading-5" htmlFor="alumni-country-filter">Negara tujuan
+          <select className={filterControlClass} key={country} id="alumni-country-filter" name="country" defaultValue={country}><option value="">Semua negara</option>{countryNames.map(name => <option key={name} value={name}>{name}</option>)}</select>
         </label>
-        <div className="flex gap-2"><button className="primary-button flex-1 sm:flex-none" type="submit">Terapkan</button><button className="outline-button flex-1 sm:flex-none" type="button" disabled={!search} onClick={() => setParams({})}>Reset</button></div>
-      </form>
-    </> : <>
-      <h1 className="sr-only">{cfg.heading}</h1>
-      {headerAction && <div className="mb-4 flex min-h-11 items-start justify-end">{headerAction}</div>}
-      <form className="records-search" role="search" onSubmit={submit}><label htmlFor="record-search">Cari nama {cfg.noun}</label><div><Search size={18} aria-hidden="true" /><input key={search} id="record-search" name="q" type="search" defaultValue={search} maxLength={150} placeholder={`Masukkan nama ${cfg.noun}`} /><button className="primary-button" type="submit">Terapkan</button></div></form>
-    </>}
-    {loading ? <DataSkeleton label={`Memuat data ${cfg.noun}...`} /> : error ? <RequestError {...error} retry={() => setRevision(value => value + 1)} /> : !result || result.data.length === 0 ? <RequestState kind="empty" title={search ? `Tidak ada ${cfg.noun} yang cocok` : `Belum ada data ${cfg.noun}`} message={search ? `Tidak ditemukan hasil untuk “${search}”. Ubah atau hapus kata pencarian.` : `Data ${cfg.noun} belum tersedia untuk cakupan akun Anda.`} layout={kind === 'students' && !search ? 'centered' : 'inline'} icon={kind === 'students' && !search ? false : undefined} action={search ? <button className="outline-button" type="button" onClick={() => setParams({})}>Hapus pencarian</button> : user.role === 'petugas_sekolah' ? <Link className="primary-button" to={createPath}>{kind === 'students' && <Plus size={17} aria-hidden="true" />}{addLabel}</Link> : undefined} /> : <>
+        <label className="min-w-0 text-sm font-bold leading-5" htmlFor="alumni-status-filter">Status penempatan
+          <select className={filterControlClass} key={placementStatus} id="alumni-status-filter" name="status" defaultValue={placementStatus}><option value="">Semua status</option>{placementFilterOptions.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select>
+        </label>
+      </> : <>
+        <label className="min-w-0 text-sm font-bold leading-5" htmlFor="student-training-filter">Status pelatihan
+          <select className={filterControlClass} key={trainingStatus} id="student-training-filter" name="training_status" defaultValue={trainingStatus}><option value="">Semua status</option>{trainingFilterOptions.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select>
+        </label>
+        <label className="min-w-0 text-sm font-bold leading-5" htmlFor="student-grade-filter">Kelas
+          <select className={filterControlClass} key={grade} id="student-grade-filter" name="grade" defaultValue={grade}><option value="">Semua kelas</option>{[10, 11, 12, 13].map(value => <option key={value} value={value}>Kelas {value}</option>)}</select>
+        </label>
+      </>}
+      <div className="flex flex-wrap gap-2 sm:col-span-2 xl:col-span-1 xl:flex-nowrap">
+        <button className="primary-button flex-1 xl:flex-none" type="submit">Terapkan</button>
+        <button className="outline-button flex-1 !border-[#7a8794] xl:flex-none" type="button" disabled={!hasFilters} onClick={() => setParams({})}>Reset</button>
+        {headerAction}
+      </div>
+    </form>
+    {loading ? <DataSkeleton label={`Memuat data ${cfg.noun}...`} /> : error ? <RequestError {...error} retry={() => setRevision(value => value + 1)} /> : !result || result.data.length === 0 ? <RequestState kind="empty" title={hasFilters ? `Tidak ada ${cfg.noun} yang sesuai filter` : `Belum ada data ${cfg.noun}`} message={hasFilters ? 'Ubah pilihan filter atau reset untuk melihat seluruh data.' : `Data ${cfg.noun} belum tersedia untuk cakupan akun Anda.`} layout={centeredStudentEmpty ? 'centered' : 'inline'} icon={centeredStudentEmpty ? false : undefined} action={hasFilters ? <button className="outline-button" type="button" onClick={() => setParams({})}>Reset filter</button> : user.role === 'petugas_sekolah' ? <Link className="primary-button" to={createPath}>{kind === 'students' && <Plus size={17} aria-hidden="true" />}{addLabel}</Link> : undefined} /> : <>
       <div className="table-scroll desktop-table" role="region" aria-label={`Tabel ${cfg.noun}`} tabIndex={0}><table className={`records-table${kind === 'students' ? ' min-w-[1280px]' : ''}`}><caption className="sr-only">Daftar {cfg.noun}</caption><thead><tr>{kind === 'alumni' ? <><th scope="col">Nama lengkap</th><th scope="col">Tahun lulus</th><th scope="col">Jurusan</th><th scope="col">Sekolah</th><th scope="col">Negara tujuan</th><th scope="col">Status</th></> : <><th scope="col">Nama murid</th><th scope="col">Konsentrasi keahlian</th><th scope="col">Kelas</th><th scope="col">Status KJP</th><th scope="col">Status pelatihan</th><th scope="col">LKP/SO/P3MI</th><th scope="col">Status penempatan</th><th scope="col">Tahun pendataan</th></>}<th scope="col">Tindakan</th></tr></thead><tbody>{result.data.map(record => kind === 'alumni' ? <AlumniRow key={record.id} record={record as Alumni} canWrite={user.role === 'petugas_sekolah'} onSaved={() => setRevision(value => value + 1)} /> : <StudentRow key={record.id} record={record as Student} canWrite={user.role === 'petugas_sekolah'} onSaved={() => setRevision(value => value + 1)} />)}</tbody></table></div>
       <MobileRecordList label={`Daftar ${cfg.noun}`}>{result.data.map(record => kind === 'alumni' ? <AlumniMobile key={record.id} record={record as Alumni} canWrite={user.role === 'petugas_sekolah'} onSaved={() => setRevision(value => value + 1)} /> : <StudentMobile key={record.id} record={record as Student} canWrite={user.role === 'petugas_sekolah'} onSaved={() => setRevision(value => value + 1)} />)}</MobileRecordList>
       <div className="pagination"><p>{result.total} data · Halaman {result.current_page} dari {result.last_page}</p><div><button className="outline-button" type="button" disabled={page <= 1} onClick={() => go(page - 1)}><ChevronLeft size={16} aria-hidden="true" /> Sebelumnya</button><button className="outline-button" type="button" disabled={page >= result.last_page} onClick={() => go(page + 1)}>Berikutnya <ChevronRight size={16} aria-hidden="true" /></button></div></div>
