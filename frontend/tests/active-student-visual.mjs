@@ -75,13 +75,16 @@ function json(route, body, status = 200) {
 }
 
 async function mock(page) {
-  const calls = { dashboard: 0 }
+  const calls = { dashboard: 0, studentLists: [] }
   await page.route('**/api/**', route => {
     const url = new URL(route.request().url())
     if (url.pathname === '/api/auth/me') return json(route, { user })
     if (url.pathname === '/api/dashboard') { calls.dashboard += 1; return json(route, dashboard) }
     if (url.pathname === '/api/active-students/student-1') return json(route, { data: studentDetail })
-    if (url.pathname === '/api/active-students') return json(route, studentPage)
+    if (url.pathname === '/api/active-students') {
+      calls.studentLists.push(Object.fromEntries(url.searchParams))
+      return json(route, studentPage)
+    }
     if (url.pathname === '/api/monitoring/pageview' || url.pathname === '/api/auth/logout') return json(route, { success: true })
     return json(route, { success: true })
   })
@@ -105,6 +108,11 @@ try {
     assert.equal(calls.dashboard, 0, 'Halaman daftar murid aktif tidak boleh meminta ringkasan dashboard.')
     assert.equal(await list.getByRole('region', { name: 'Ringkasan murid aktif' }).count(), 0)
     for (const metric of ['Total Murid', 'Belum Pelatihan', 'Aktif Pelatihan', 'Sudah Selesai Pelatihan', 'Sudah Mendapat Penempatan']) assert.equal(await list.getByText(metric, { exact: true }).count(), 0)
+    await list.getByLabel('Cari nama murid').waitFor()
+    await list.getByLabel('Status pelatihan').waitFor()
+    await list.getByLabel('Kelas').waitFor()
+    await list.getByRole('link', { name: 'Tambah Murid' }).waitFor()
+    assert.equal(await list.getByRole('button', { name: /^Hapus/ }).count(), 0, 'Tindakan hapus tidak boleh tampil pada daftar murid.')
     await assertNoPageOverflow(list, `daftar-${width}`)
     assert.equal(await list.getByRole('table').isVisible(), width >= 768, `Tabel daftar tidak sesuai pada ${width}px.`)
     assert.equal(await list.getByRole('list', { name: 'Daftar murid' }).isVisible(), width < 768, `Kartu daftar tidak sesuai pada ${width}px.`)
@@ -112,6 +120,21 @@ try {
       for (const column of ['Nama murid', 'Konsentrasi keahlian', 'Kelas', 'Status KJP', 'Status pelatihan', 'LKP/SO/P3MI', 'Status penempatan', 'Tahun pendataan', 'Tindakan']) {
         await list.getByRole('columnheader', { name: column, exact: true }).waitFor()
       }
+    }
+    if (width === 1280) {
+      const statusFilter = list.getByLabel('Status pelatihan')
+      const addButton = list.getByRole('link', { name: 'Tambah Murid' })
+      const [filterBox, buttonBox] = await Promise.all([statusFilter.boundingBox(), addButton.boundingBox()])
+      assert.ok(filterBox && buttonBox && Math.abs(filterBox.y - buttonBox.y) <= 2, `Tombol Tambah Murid harus sejajar dengan kontrol filter. Filter=${JSON.stringify(filterBox)}, tombol=${JSON.stringify(buttonBox)}`)
+      await statusFilter.selectOption('aktif_pelatihan')
+      await list.getByLabel('Kelas').selectOption('12')
+      const filteredRequest = list.waitForRequest(request => {
+        const url = new URL(request.url())
+        return url.pathname === '/api/active-students' && url.searchParams.get('training_status') === 'aktif_pelatihan' && url.searchParams.get('grade') === '12'
+      })
+      await list.getByRole('button', { name: 'Terapkan' }).click()
+      await list.waitForURL(url => url.searchParams.get('training_status') === 'aktif_pelatihan' && url.searchParams.get('grade') === '12')
+      await filteredRequest
     }
     if (width === 390 || width === 1280) await list.screenshot({ path: join(tmpdir(), `alumni-mendunia-student-list-${width}.png`), fullPage: true })
     await list.close()
@@ -126,6 +149,11 @@ try {
     await detail.getByText('Dikonfirmasi 30 November 2026', { exact: true }).waitFor()
     await detail.getByRole('button', { name: 'Edit data murid' }).waitFor()
     await detail.getByRole('button', { name: 'Selesaikan Pelatihan' }).waitFor()
+    const editPlacement = detail.getByRole('button', { name: 'Edit penempatan' })
+    await editPlacement.click()
+    await detail.getByRole('region', { name: 'Edit penempatan murid' }).waitFor()
+    await detail.getByRole('button', { name: 'Batal' }).last().click()
+    await editPlacement.waitFor()
     await assertNoPageOverflow(detail, `detail-${width}`)
     if (width === 390 || width === 1280) await detail.screenshot({ path: join(tmpdir(), `alumni-mendunia-student-detail-${width}.png`), fullPage: true })
     await detail.close()
