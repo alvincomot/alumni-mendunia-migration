@@ -47,12 +47,12 @@ export function StudentTrainingAction({ student, onSaved }: { student: StudentAc
     }}
     title="Selesaikan pelatihan"
     description={`Status pelatihan ${student.full_name} akan diubah menjadi Sudah selesai pelatihan.`}
-    trigger={<button className="primary-button" type="button" disabled={pending}>Selesaikan Pelatihan</button>}
+    trigger={<button className="transition-button" type="button" disabled={pending}>Selesaikan Pelatihan</button>}
   >
     {error && <p role="alert" className="form-error">{error}</p>}
     <div className="dialog-actions">
       <ModalClose asChild><button className="outline-button" type="button" disabled={pending}>Batal</button></ModalClose>
-      <button className="primary-button" type="button" onClick={() => void finishTraining()} disabled={pending}>
+      <button className="transition-button" type="button" onClick={() => void finishTraining()} disabled={pending}>
         {pending ? 'Menyimpan...' : 'Selesaikan pelatihan'}
       </button>
     </div>
