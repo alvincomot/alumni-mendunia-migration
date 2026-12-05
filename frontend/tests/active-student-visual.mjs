@@ -75,15 +75,17 @@ function json(route, body, status = 200) {
 }
 
 async function mock(page) {
+  const calls = { dashboard: 0 }
   await page.route('**/api/**', route => {
     const url = new URL(route.request().url())
     if (url.pathname === '/api/auth/me') return json(route, { user })
-    if (url.pathname === '/api/dashboard') return json(route, dashboard)
+    if (url.pathname === '/api/dashboard') { calls.dashboard += 1; return json(route, dashboard) }
     if (url.pathname === '/api/active-students/student-1') return json(route, { data: studentDetail })
     if (url.pathname === '/api/active-students') return json(route, studentPage)
     if (url.pathname === '/api/monitoring/pageview' || url.pathname === '/api/auth/logout') return json(route, { success: true })
     return json(route, { success: true })
   })
+  return calls
 }
 
 async function assertNoPageOverflow(page, label) {
@@ -96,12 +98,13 @@ try {
   const widths = [[320, 780], [390, 844], [768, 900], [1280, 900]]
   for (const [width, height] of widths) {
     const list = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
-    await mock(list)
+    const calls = await mock(list)
     await list.goto(`${baseURL}/dashboard/murid-aktif`)
-    await list.getByRole('region', { name: 'Ringkasan murid aktif' }).waitFor()
-    for (const metric of ['Total Murid', 'Belum Pelatihan', 'Aktif Pelatihan', 'Sudah Selesai Pelatihan', 'Sudah Mendapat Penempatan']) {
-      await list.getByText(metric, { exact: true }).waitFor()
-    }
+    if (width >= 768) await list.getByRole('table').waitFor()
+    else await list.getByRole('list', { name: 'Daftar murid' }).waitFor()
+    assert.equal(calls.dashboard, 0, 'Halaman daftar murid aktif tidak boleh meminta ringkasan dashboard.')
+    assert.equal(await list.getByRole('region', { name: 'Ringkasan murid aktif' }).count(), 0)
+    for (const metric of ['Total Murid', 'Belum Pelatihan', 'Aktif Pelatihan', 'Sudah Selesai Pelatihan', 'Sudah Mendapat Penempatan']) assert.equal(await list.getByText(metric, { exact: true }).count(), 0)
     await assertNoPageOverflow(list, `daftar-${width}`)
     assert.equal(await list.getByRole('table').isVisible(), width >= 768, `Tabel daftar tidak sesuai pada ${width}px.`)
     assert.equal(await list.getByRole('list', { name: 'Daftar murid' }).isVisible(), width < 768, `Kartu daftar tidak sesuai pada ${width}px.`)
