@@ -95,6 +95,53 @@ class MigrationAccessTest extends TestCase
             ->assertOk()->assertJsonCount(0, 'data');
     }
 
+    public function test_alumni_filters_preserve_school_scope_and_validate_supported_values(): void
+    {
+        $this->actingAs($this->schoolUser);
+
+        $this->getJson('/api/alumni?country=Jepang&status=persiapan_berangkat')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $this->ownAlumniId);
+        $this->getJson('/api/alumni?country=Malaysia')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        DB::table('placements')->where('id', $this->ownPlacementId)->update(['is_current' => false]);
+
+        $this->getJson('/api/alumni?status=unplaced')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $this->ownAlumniId);
+        $this->getJson('/api/alumni?status=tidak_valid')->assertUnprocessable();
+        $this->getJson('/api/alumni?country=Negara%20Tidak%20Valid')->assertUnprocessable();
+    }
+
+    public function test_active_student_filters_preserve_school_scope_and_validate_supported_values(): void
+    {
+        DB::table('active_students')->where('id', $this->otherStudentId)->update([
+            'grade' => 11,
+            'training_status' => 'selesai_pelatihan',
+        ]);
+
+        $this->actingAs($this->schoolUser);
+        $this->getJson('/api/active-students?training_status=aktif_pelatihan&grade=12')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $this->ownStudentId);
+        $this->getJson('/api/active-students?training_status=selesai_pelatihan')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        $this->actingAs($this->adminUser)
+            ->getJson('/api/active-students?training_status=selesai_pelatihan&grade=11')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $this->otherStudentId);
+        $this->getJson('/api/active-students?training_status=tidak_valid')->assertUnprocessable();
+        $this->getJson('/api/active-students?grade=9')->assertUnprocessable();
+    }
+
     public function test_password_change_gate_blocks_data_but_exposes_account_state(): void
     {
         DB::table('profiles')->where('user_id', $this->schoolUser->id)
