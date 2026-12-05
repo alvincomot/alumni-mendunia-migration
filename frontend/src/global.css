@@ -88,7 +88,7 @@
 .field label, .field-title { @apply text-sm font-bold leading-5 text-foreground; }
 .field > input, .field > select, .field > textarea,
 .management-filters input, .management-filters select,
-.management-form input, .management-form select,
+.modal-form input, .modal-form select,
 .alumni-form input, .alumni-form select, .alumni-form textarea,
 .form-section input, .form-section select {
   @apply min-h-11 w-full min-w-0 rounded-control border border-input bg-white px-[11px] py-[9px] text-sm text-foreground;
@@ -212,10 +212,9 @@
 .records-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); line-height: 20px; vertical-align: middle; }
 .records-table tbody tr:last-child td { border-bottom: 0; }
 .records-table tbody tr:hover { background: #f8fafb; }
+.management-table th:last-child, .management-table td:last-child { width: 1%; white-space: nowrap; }
 .name-cell { color: var(--nav); font-weight: 700; }
 .table-action { min-height: 44px; padding: 8px 11px; }
-.table-actions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 240px; }
-.table-note { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
 .id-cell, code { overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 details summary { min-height: 24px; display: flex; align-items: center; color: var(--action); cursor: pointer; font-size: 12px; font-weight: 700; }
 .status-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
@@ -418,14 +417,6 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 .management-filters { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(160px, 1fr) auto auto; gap: 10px; align-items: end; margin-bottom: 20px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: white; box-shadow: var(--shadow-surface); }
 .mobile-filter-toggle { display: none; }
 .management-filter-options { display: contents; }
-.management-form { margin-bottom: 20px; }
-
-.action-menu { position: relative; }
-.action-menu summary { list-style: none; }
-.action-menu summary::-webkit-details-marker { display: none; }
-.action-menu-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 220px; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: var(--radius-control); background: white; box-shadow: var(--shadow-overlay); padding: 6px; }
-.action-menu-panel button { min-height: 44px; border: 0; border-radius: var(--radius-control); background: transparent; padding: 8px 10px; color: var(--text); text-align: left; font-size: 14px; font-weight: 600; }
-.action-menu-panel button:hover, .action-menu-panel button:focus-visible { background: var(--surface-subtle); }
 
 .report-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 20px; }
 .report-metrics dd { font-size: 24px; }
@@ -461,6 +452,17 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 .dialog-close { min-height: 44px; width: 44px; }
 .dialog-content > p { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 22px; }
 .dialog-content > .field, .dialog-content > .form-error { margin-top: 16px; }
+.modal-form { display: grid; }
+.modal-form > .form-three { margin-top: 18px; }
+.modal-form > .form-error, .modal-form > .field-error { margin-top: 14px; }
+.school-status-management { display: grid; gap: 0; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.school-status-management h3 { margin-bottom: 4px; color: var(--nav); font-size: 16px; line-height: 24px; }
+.school-status-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; padding: 9px 0; }
+.school-status-row + .school-status-row { border-top: 1px solid var(--line); }
+.school-status-row > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.school-status-row span:first-child { min-width: 104px; color: var(--muted); font-size: 13px; line-height: 20px; }
+.school-status-row strong { color: var(--text); font-size: 14px; line-height: 20px; }
+.school-status-row > button { flex: none; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
 @keyframes fade-in { from { opacity: 0; } }
 .mobile-nav { position: fixed; inset: 0 auto 0 0; z-index: 100; width: 288px; max-width: calc(100vw - 32px); display: flex; flex-direction: column; padding: 24px 16px; border-right: 1px solid var(--line); background: white; color: var(--text); box-shadow: var(--shadow-overlay); }
@@ -528,7 +530,6 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .mobile-filter-toggle { display: inline-flex; }
   .management-filter-options { grid-column: 1 / -1; display: none; grid-template-columns: 1fr; gap: 10px; padding-top: 4px; }
   .management-filter-options.open { display: grid; }
-  .mobile-record .action-menu-panel { right: auto; left: 0; }
 }
 
 @media (max-width: 560px) {
@@ -573,6 +574,8 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .form-two { grid-template-columns: 1fr; }
   .form-actions { align-items: stretch; flex-direction: column-reverse; }
   .form-actions > * { width: 100%; }
+  .school-status-row { align-items: stretch; flex-direction: column; gap: 8px; padding: 12px 0; }
+  .school-status-row > button { width: 100%; }
   .action-heading { align-items: flex-start; flex-direction: column; }
   .action-heading > button, .student-action-buttons, .student-action-buttons > * { width: 100%; }
   .report-metrics { grid-template-columns: repeat(2, 1fr); }
