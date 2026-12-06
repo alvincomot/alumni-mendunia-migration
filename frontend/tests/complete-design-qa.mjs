@@ -123,7 +123,7 @@ try {
   verifyTokenContrast()
   const widths = [[320, 780], [390, 844], [768, 900], [1280, 900], [1440, 960], [1920, 1080]]
   const screens = [
-    ['login', '/auth/login', 'Masuk ke sistem', null], ['dashboard', '/dashboard', 'Dashboard', 'admin'],
+    ['login', '/auth/login', 'Masuk ke sistem', null], ['dashboard', '/dashboard', 'Ringkasan data alumni', 'admin'],
     ['alumni-list', '/dashboard/alumni', 'Data Alumni', 'admin'], ['alumni-detail', '/dashboard/alumni/a1', 'Siti Rahma', 'petugas'],
     ['alumni-detail-empty', '/dashboard/alumni/a3', 'Nadia Putri', 'petugas'],
     ['alumni-new', '/dashboard/alumni/new', 'Tambah Alumni', 'petugas'], ['student-list', '/dashboard/murid-aktif', 'Data Murid Aktif', 'admin'],
@@ -151,8 +151,9 @@ try {
         assert.equal(await page.getByRole('list', { name: 'Daftar alumni' }).isVisible(), width < 768)
       }
       if (name === 'dashboard') {
-        await page.getByText('Ringkasan Murid Aktif', { exact: true }).waitFor()
+        await page.getByRole('heading', { name: 'Ringkasan data murid aktif', exact: true }).waitFor()
         for (const metric of ['Total Murid Berminat', 'Sekolah Berpartisipasi', 'Aktif Pelatihan', 'Sudah Selesai Pelatihan', 'Sudah Mendapat Penempatan']) await page.getByText(metric, { exact: true }).waitFor()
+        for (const removedAction of ['Tambah alumni', 'Data alumni', 'Filter']) assert.equal(await page.getByRole('button', { name: removedAction, exact: true }).count() + await page.getByRole('link', { name: removedAction, exact: true }).count(), 0)
         assert.equal(await page.getByText('Berdasarkan Angkatan', { exact: true }).count(), 0)
         assert.equal(await page.getByText('Aktivitas Status Terbaru', { exact: true }).count(), 0)
         await page.getByText('Sebaran Negara Tujuan', { exact: true }).waitFor()
@@ -161,7 +162,7 @@ try {
         assert.equal(studentColumns, width >= 1280 ? 5 : width >= 768 ? 3 : width >= 360 ? 2 : 1)
       }
       if (name === 'student-list') {
-        assert.equal(await page.getByText('Ringkasan Murid Aktif', { exact: true }).count(), 0)
+        assert.equal(await page.getByText('Ringkasan data murid aktif', { exact: true }).count(), 0)
         assert.equal(await page.getByText('Total Murid Berminat', { exact: true }).count(), 0)
       }
       if (name === 'users') assert.equal(await page.getByText('Wajib ganti kata sandi').count(), 0, 'password-change state must not appear in the management table')
@@ -181,20 +182,31 @@ try {
         await page.waitForTimeout(60)
         assert.ok(await tableRegion.evaluate(element => element.scrollLeft > 0), 'wide report table must be keyboard-scrollable')
       }
-      if ((name === 'dashboard' && width === 1280) || (name === 'alumni-detail-empty' && width === 1280) || (name === 'reports' && width === 768)) await page.screenshot({ path: `../qa-${name}-${width}.png`, fullPage: true })
+      if ((name === 'dashboard' && [320, 390, 768, 1280].includes(width)) || (name === 'alumni-detail-empty' && width === 1280) || (name === 'reports' && width === 768)) await page.screenshot({ path: `../qa-${name}-${width}.png`, fullPage: true })
       await page.close()
     }
   }
 
-  const schoolDashboard = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
-  await mock(schoolDashboard, { user: users.petugas })
-  await schoolDashboard.goto(baseURL + '/dashboard')
-  await schoolDashboard.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor()
-  await schoolDashboard.getByText('Berdasarkan Angkatan', { exact: true }).waitFor()
-  await schoolDashboard.getByText('Aktivitas Status Terbaru', { exact: true }).waitFor()
-  await schoolDashboard.getByText('Ringkasan Murid Aktif', { exact: true }).waitFor()
-  assert.equal(await schoolDashboard.getByText('Sekolah Berpartisipasi', { exact: true }).count(), 0, 'ringkasan lintas sekolah hanya tampil untuk akun Dinas')
-  await schoolDashboard.close()
+  for (const [width, height] of widths) {
+    const schoolDashboard = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
+    await mock(schoolDashboard, { user: users.petugas })
+    await schoolDashboard.goto(baseURL + '/dashboard')
+    await schoolDashboard.getByRole('heading', { name: 'Ringkasan data alumni', exact: true }).waitFor()
+    await schoolDashboard.getByRole('heading', { name: 'Ringkasan data murid aktif', exact: true }).waitFor()
+    await schoolDashboard.getByText('Sekolah Berpartisipasi', { exact: true }).waitFor()
+    await schoolDashboard.getByText('Top SMK Pengirim', { exact: true }).waitFor()
+    assert.equal(await schoolDashboard.getByText('Berdasarkan Angkatan', { exact: true }).count(), 0)
+    assert.equal(await schoolDashboard.getByText('Aktivitas Status Terbaru', { exact: true }).count(), 0)
+    for (const removedAction of ['Tambah alumni', 'Data alumni', 'Filter']) assert.equal(await schoolDashboard.getByRole('button', { name: removedAction, exact: true }).count() + await schoolDashboard.getByRole('link', { name: removedAction, exact: true }).count(), 0)
+    const studentColumns = await schoolDashboard.locator('.dashboard-student-metric-grid').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)
+    assert.equal(studentColumns, width >= 1280 ? 5 : width >= 768 ? 3 : width >= 360 ? 2 : 1)
+    await inspectPage(schoolDashboard, `school-dashboard-${width}`)
+    await schoolDashboard.close()
+  }
+
+  if (process.env.DASHBOARD_ONLY === '1') {
+    process.stdout.write('Dashboard QA passed for Dinas and school roles at 320px, 390px, 768px, 1280px, 1440px, and 1920px, including action removal, responsive columns, typography, targets, and overflow checks.\n')
+  } else {
 
   const mobileNav = await browser.newPage({ viewport: { width: 320, height: 780 } })
   await mock(mobileNav)
@@ -383,6 +395,7 @@ try {
     ? 'Interaction and state QA passed with responsive dialog checks at 320px, 390px, 768px, and 1280px'
     : `Complete frontend QA passed for ${matrixScreens.length} major screens at 320px, 390px, 768px, 1280px, 1440px, and 1920px`
   process.stdout.write(`${matrixResult}, plus target-size, typography, focus, and token-contrast checks.\n`)
+  }
 } finally {
   await browser.close()
 }
