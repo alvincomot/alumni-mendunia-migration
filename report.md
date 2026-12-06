@@ -412,8 +412,6 @@ UNSLOP         PASS - Tidak ada visual generik, copy samar, atau perubahan dekor
 FINAL          NOT VERIFIED
 ```
 
----
-
 ## RYUX Active Student List and Detail Refinement - 2026-12-02
 
 ### Outcome
@@ -554,5 +552,46 @@ CODE QUALITY   PASS - build, lint, 14 unit/integration tests, dan focused Playwr
 VISUAL QA      NOT VERIFIED - render Playwright lulus tetapi mandatory RYUX scan tidak tersedia
 UNSLOP         PASS - tidak ada fake metric, gradient, glass, dekorasi, atau aksi ambigu baru
 FINAL          NOT VERIFIED
+```
+
+---
+
+## Shared Dashboard Summary Structure - 2026-12-06
+
+Dashboard Dinas dan petugas sekolah kini memakai satu komposisi visual yang sama. Kedua role menampilkan header ringkasan alumni, enam metrik status alumni, header ringkasan murid aktif, lima metrik murid aktif, sebaran negara tujuan, dan sekolah pengirim. Nilai tetap berasal dari `/api/dashboard`, sehingga scope data dan izin masing-masing akun tidak berubah.
+
+Tombol `Tambah alumni`, `Data alumni`, dan `Filter` di kanan atas dashboard telah dihapus. Navigasi dan tindakan rinci tetap tersedia pada halaman Data Alumni dan Data Murid Aktif melalui sidebar serta tautan kontekstual yang sudah memiliki tujuan nyata.
+
+### Design decisions
+
+- Warna dan tipografi tidak diubah karena token navy, teal, Plus Jakarta Sans, dan Inter sudah menjadi identitas produk yang disetujui.
+- Header ditempatkan langsung di atas kelompok metrik dengan jarak 14 px agar judul, konteks, dan data terbaca sebagai satu unit tanpa menambah kartu dekoratif.
+- Kartu tetap digunakan untuk metrik karena seluruh nilainya merupakan data sejenis yang perlu dibandingkan cepat.
+- Komposisi role disatukan pada lapisan presentasi; backend tetap menentukan cakupan data yang diterima setiap akun.
+- Tidak ada ilustrasi, gradient, glass effect, animasi, atau informasi bisnis baru yang ditambahkan.
+
+### Verification
+
+- `npm run lint` - PASS.
+- `npm run build` - PASS.
+- `npm test` - PASS, 14/14 setelah Vite dijalankan untuk browser tests.
+- Focused dashboard QA - PASS untuk role Dinas dan petugas sekolah pada 320, 390, 768, 1280, 1440, dan 1920 px.
+- Tidak ada overflow horizontal, teks di bawah 12 px, target interaktif di bawah 24 px, atau benturan header.
+- Grid metrik murid aktif terverifikasi 1 kolom pada 320 px, 2 kolom pada 390 px, 3 kolom pada 768 px, dan 5 kolom mulai 1280 px.
+- Kontras header pada canvas: teks 16.23:1 dan teks pendukung 5.93:1.
+
+```text
+PRODUCT        PASS - endpoint, payload, permission, dan scope API tidak berubah
+UX             PASS - orientasi halaman jelas dan tiga aksi dashboard yang tidak diperlukan telah dihapus
+CONTENT        PASS - judul dan deskripsi menyebut data yang benar tanpa menambah klaim atau kebijakan
+UI             PASS - kedua role memakai hierarki dan komposisi dashboard yang sama
+DESIGN SYSTEM  PASS - token, metric card, panel, status badge, spacing, dan responsive grid existing digunakan kembali
+ACCESSIBILITY  PASS - satu h1 terlihat, h2 terstruktur, tautan native, target kontrol, fokus, dan kontras terverifikasi
+RESPONSIVE     PASS - kedua role lulus pada 320/390/768/1280/1440/1920 tanpa overflow
+EDGE CASES     PASS - loading dan error tetap memiliki header serta retry existing
+CODE QUALITY   PASS - lint, production build, 14 tests, dan focused Playwright QA lulus
+VISUAL QA      PASS - render 320/390/768/1280 diperiksa dan matriks tambahan 1440/1920 lulus
+UNSLOP         PASS - tidak ada dekorasi generik, fake metric, dead control, atau pola visual baru tanpa fungsi
+FINAL          PASS
 ```
 
