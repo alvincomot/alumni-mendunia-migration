@@ -240,14 +240,6 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 .mobile-record-list { display: none; }
 
 .dashboard-overview { display: grid; gap: 24px; }
-.dashboard-toolbar { display: flex; justify-content: flex-end; margin-bottom: -8px; }
-.dashboard-toolbar-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
-.dashboard-filter-menu { position: relative; }
-.dashboard-filter-menu > summary { list-style: none; cursor: pointer; }
-.dashboard-filter-menu > summary::-webkit-details-marker { display: none; }
-.dashboard-filter-popover { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: min(360px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: var(--radius-panel); background: white; box-shadow: var(--shadow-overlay); padding: 18px; }
-.dashboard-filter-popover strong { color: var(--nav); font-size: 14px; }
-.dashboard-filter-popover p { margin: 6px 0 12px; color: var(--muted); font-size: 13px; line-height: 20px; }
 .dashboard-section { min-width: 0; }
 .detail-card, .student-form-shell { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-panel); background: white; box-shadow: var(--shadow-surface); padding: 20px; }
 .section-heading, .action-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
@@ -258,8 +250,8 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 .metric-strip > div:last-child { border-right: 0; }
 .metric-strip dt { color: var(--muted); font-size: 12px; line-height: 18px; }
 .metric-strip dd { margin-top: 5px; color: var(--nav); font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 24px; font-weight: 700; }
+.dashboard-summary-section { min-width: 0; display: grid; gap: 14px; }
 .dashboard-metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.dashboard-student-overview { display: grid; gap: 14px; padding-top: 4px; }
 .dashboard-summary-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .dashboard-summary-title { color: var(--text); font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 18px; font-weight: 700; line-height: 26px; }
 .dashboard-summary-description { margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 18px; }
@@ -579,10 +571,7 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
   .search-box { min-width: 0; }
   .topbar { height: 64px; }
   .page-actions > * { flex: 1; }
-  .dashboard-toolbar, .dashboard-toolbar-actions { width: 100%; }
-  .dashboard-toolbar-actions > * { min-width: 0; flex: 1; }
   .dashboard-summary-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
-  .dashboard-filter-menu > summary { width: 100%; }
   .activity-heading { display: block; }
   .activity-list time { display: block; margin-top: 2px; }
   .records-search > div { flex-wrap: wrap; }
