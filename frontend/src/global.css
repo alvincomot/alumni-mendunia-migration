@@ -399,11 +399,15 @@ details summary { min-height: 24px; display: flex; align-items: center; color: v
 .alumni-form h2, .form-section h2 { display: flex; align-items: center; gap: 9px; color: var(--nav); font-size: 18px; line-height: 26px; }
 .alumni-form h2 svg, .form-section h2 svg { color: var(--action); }
 .form-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.form-two-date { grid-template-columns: minmax(0, 1fr) 180px; }
+.registration-page input[type="date"] { max-width: 220px; }
+input[type="date"]::-webkit-calendar-picker-indicator { width: 20px; height: 20px; margin-left: 4px; padding: 2px; border-radius: 4px; cursor: pointer; opacity: .72; }
+input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background-color: var(--surface-subtle); }
 .form-three { display: grid; grid-template-columns: 1fr 2fr 1.4fr; gap: 16px; margin-top: 18px; }
 .form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 18px; border-top: 1px solid var(--line); }
 .consent-check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface-subtle); color: var(--text); font-size: 14px !important; font-weight: 500 !important; line-height: 20px; }
 .consent-check input { width: 18px !important; height: 18px !important; min-height: 18px !important; flex: none; margin: 1px 0 0; accent-color: var(--action); }
-.registration-page { width: min(100%, 880px); margin-inline: auto; }
+.registration-page { width: min(100%, 1180px); margin-inline: auto; }
 .registration-page > .page-header { margin-bottom: 26px; }
 .student-form-shell { max-width: 980px; }
 .form-steps { display: flex; gap: 0; margin: -20px -20px 20px; border-bottom: 1px solid var(--line); list-style: none; padding: 0; }
