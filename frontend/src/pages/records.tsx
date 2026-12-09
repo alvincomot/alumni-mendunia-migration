@@ -16,7 +16,7 @@ type Page<T> = { data: T[] } & Meta
 type Alumni = { id: string; full_name: string; graduation_year: number; major: string; school_name: string; current_status: string | null; destination_country: string | null }
 type Student = { id: string; full_name: string; school_name: string; school_npsn?: string; skill_concentration: string; grade: number | string; kjp_status: boolean | number | string | null; training_status: string; provider_name: string | null; placement_status: string; placement_country: string | null; placement_date: string | null; data_year: number; updated_at: string; parent_consent?: boolean | number | string | null; parent_consent_at?: string | null }
 type SchoolRef = { id: string; name: string; npsn: string }
-export type Placement = { id: string; updated_at: string; created_at: string; is_current: boolean | number; destination_country: string | null; status: string | null; placement_secured: boolean | null; placement_provider_name?: string | null; work_sector?: string | null; company_name?: string | null; planned_departure?: string | null; actual_departure?: string | null; employment_start?: string | null; contract_end_date?: string | null }
+export type Placement = { id: string; updated_at: string; created_at: string; is_current: boolean | number | string; destination_country: string | null; status: string | null; placement_secured: boolean | number | string | null; placement_provider_name?: string | null; work_sector?: string | null; company_name?: string | null; planned_departure?: string | null; actual_departure?: string | null; employment_start?: string | null; contract_end_date?: string | null }
 type AlumniHistory = { id: string; placement_id: string; old_status: string | null; new_status: string; changed_by: string | null; note: string | null; changed_at: string; actor_name: string | null }
 type StudentHistory = { id: string; student_id: string; school_id: string; change_type: string; old_value: string | null; new_value: string | null; changed_by: string | null; changed_at: string; actor_name: string | null }
 export type AlumniFull = Omit<Alumni, 'school_name' | 'current_status' | 'destination_country'> & { school: SchoolRef; current_placement: Placement | null; placements: Placement[]; status_histories: AlumniHistory[]; updated_at: string }
@@ -246,10 +246,20 @@ function IconInfo({ icon, title, children, empty = false, divided = false }: { i
 function DetailSectionHeading({ id, icon, children }: { id: string; icon: DashboardIconName; children: ReactNode }) {
   return <div className="detail-section-heading"><span><DashboardIcon name={icon} /></span><h2 id={id}>{children}</h2></div>
 }
-function placementStateLabel(value: boolean | null | undefined) { return value === true ? 'Sudah ada penempatan' : value === false ? 'Belum ada penempatan' : 'Status penempatan belum tercatat' }
+function placementSecured(value: boolean | number | string | null | undefined): boolean | null {
+  if (value === null || value === undefined || value === '') return null
+  if (value === true || value === 1 || value === '1' || value === 'true') return true
+  if (value === false || value === 0 || value === '0' || value === 'false') return false
+  return null
+}
+function placementStateLabel(value: boolean | number | string | null | undefined) {
+  const secured = placementSecured(value)
+  return secured === true ? 'Sudah ada penempatan' : secured === false ? 'Belum ada penempatan' : 'Status penempatan belum tercatat'
+}
 function AlumniDetail({ record, canWrite, onSaved }: { record: AlumniFull; canWrite: boolean; onSaved: () => void }) {
   const placements = record.placements ?? (record.current_placement ? [record.current_placement] : [])
   const placement = record.current_placement
+  const secured = placement ? placementSecured(placement.placement_secured) : null
   return <div className="alumni-detail-sections">
     <section aria-labelledby="identity-heading" className="detail-card alumni-detail-card">
       <DetailSectionHeading id="identity-heading" icon="user">Identitas alumni</DetailSectionHeading>
@@ -266,12 +276,19 @@ function AlumniDetail({ record, canWrite, onSaved }: { record: AlumniFull; canWr
         <dl className="placement-detail-grid">
           <IconInfo icon="flag" title="Negara tujuan">{label(placement.destination_country)}</IconInfo>
           <IconInfo icon="briefcase" title="Status perolehan penempatan">{placementStateLabel(placement.placement_secured)}</IconInfo>
-          {placement.placement_secured === true && <><IconInfo icon="building" title="LPK / Sending Organization / P3MI (Penyalur)" empty={!placement.placement_provider_name}>{placement.placement_provider_name ?? 'Belum dicatat'}</IconInfo><IconInfo icon="briefcase" title="Sektor pekerjaan" empty={!placement.work_sector}>{placement.work_sector ?? 'Belum dicatat'}</IconInfo><IconInfo icon="calendar" title="Rencana keberangkatan" empty={!placement.planned_departure}>{date(placement.planned_departure)}</IconInfo></>}
-          {placement.placement_secured === null && <>{placement.work_sector && <IconInfo icon="briefcase" title="Sektor pekerjaan (data historis)">{placement.work_sector}</IconInfo>}{placement.planned_departure && <IconInfo icon="calendar" title="Rencana keberangkatan (data historis)">{date(placement.planned_departure)}</IconInfo>}</>}
+          {secured === true ? <>
+            <IconInfo icon="building" title="LPK / Sending Organization / P3MI (Penyalur)" empty={!placement.placement_provider_name}>{placement.placement_provider_name || 'Belum dicatat'}</IconInfo>
+            <IconInfo icon="briefcase" title="Sektor pekerjaan" empty={!placement.work_sector}>{placement.work_sector || 'Belum dicatat'}</IconInfo>
+            <IconInfo icon="calendar" title="Rencana keberangkatan" empty={!placement.planned_departure}>{date(placement.planned_departure)}</IconInfo>
+          </> : <>
+            {placement.placement_provider_name && <IconInfo icon="building" title="LPK / Sending Organization / P3MI (Penyalur)">{placement.placement_provider_name}</IconInfo>}
+            {placement.work_sector && <IconInfo icon="briefcase" title="Sektor pekerjaan (data historis)">{placement.work_sector}</IconInfo>}
+            {placement.planned_departure && <IconInfo icon="calendar" title="Rencana keberangkatan (data historis)">{date(placement.planned_departure)}</IconInfo>}
+          </>}
           {placement.company_name && <IconInfo icon="building" title="Perusahaan/pemberi kerja (data historis)">{placement.company_name}</IconInfo>}
-          <IconInfo icon="plane" title="Keberangkatan aktual" empty={!placement.actual_departure}>{date(placement.actual_departure)}</IconInfo>
-          <IconInfo icon="clock" title="Mulai bekerja" empty={!placement.employment_start}>{date(placement.employment_start)}</IconInfo>
-          <IconInfo icon="clipboard" title="Selesai kontrak" empty={!placement.contract_end_date}>{date(placement.contract_end_date)}</IconInfo>
+          {(secured === true || placement.actual_departure) && <IconInfo icon="plane" title="Keberangkatan aktual" empty={!placement.actual_departure}>{date(placement.actual_departure)}</IconInfo>}
+          {(secured === true || placement.employment_start) && <IconInfo icon="clock" title="Mulai bekerja" empty={!placement.employment_start}>{date(placement.employment_start)}</IconInfo>}
+          {(secured === true || placement.contract_end_date) && <IconInfo icon="clipboard" title="Selesai kontrak" empty={!placement.contract_end_date}>{date(placement.contract_end_date)}</IconInfo>}
         </dl>
         {canWrite && <AlumniPlacementEditor record={record} onSaved={onSaved} />}
       </> : <><p className="detail-empty-copy">{placements.length ? 'Terdapat penempatan terdahulu, tetapi tidak ada penempatan saat ini. Hubungi Admin Dinas untuk memeriksa data.' : 'Data penempatan belum tercatat. Data identitas alumni sudah tersimpan.'}</p>{canWrite && placements.length === 0 && <div className="initial-placement-editor"><InitialPlacementForm alumniId={record.id} onSaved={onSaved} /></div>}</>}
@@ -292,13 +309,13 @@ function AlumniHistory({ record, canWrite, onSaved }: { record: AlumniFull; canW
       const current = placement.id === currentId || Boolean(placement.is_current)
       const entries = histories.filter(entry => entry.placement_id === placement.id)
       return <section key={placement.id} aria-labelledby={`history-${placement.id}`} className="placement-history-group">
-        <h3 id={`history-${placement.id}`}>{label(placement.destination_country)} · {placement.placement_provider_name || (placement.placement_secured === false ? 'Belum ada penempatan' : 'Penyalur belum dicatat')}</h3>
+        <h3 id={`history-${placement.id}`}>{label(placement.destination_country)} · {placement.placement_provider_name || (placementSecured(placement.placement_secured) === false ? 'Belum ada penempatan' : 'Penyalur belum dicatat')}</h3>
         <div className="placement-history-state"><span>{current ? 'Penempatan saat ini' : 'Penempatan terdahulu'}</span><StatusBadge tone={tone(placement.status)}>{stateLabel(placement.status)}</StatusBadge></div>
         <p className="placement-created">Dicatat {date(placement.created_at)}</p>
         <PlacementStatusHistory entries={entries} />
         {!current && <dl className="history-placement-details">
           <Info title="Status perolehan penempatan">{placementStateLabel(placement.placement_secured)}</Info>
-          {placement.placement_secured !== false && <><Info title="LPK / Sending Organization / P3MI (Penyalur)">{placement.placement_provider_name || 'Belum dicatat'}</Info><Info title="Sektor pekerjaan">{placement.work_sector || 'Belum dicatat'}</Info><Info title="Rencana keberangkatan">{date(placement.planned_departure)}</Info></>}
+          {placementSecured(placement.placement_secured) !== false && <><Info title="LPK / Sending Organization / P3MI (Penyalur)">{placement.placement_provider_name || 'Belum dicatat'}</Info><Info title="Sektor pekerjaan">{placement.work_sector || 'Belum dicatat'}</Info><Info title="Rencana keberangkatan">{date(placement.planned_departure)}</Info></>}
           {placement.company_name && <Info title="Perusahaan/pemberi kerja (data historis)">{placement.company_name}</Info>}
           <Info title="Keberangkatan aktual">{date(placement.actual_departure)}</Info><Info title="Mulai bekerja">{date(placement.employment_start)}</Info><Info title="Selesai kontrak">{date(placement.contract_end_date)}</Info>
         </dl>}
