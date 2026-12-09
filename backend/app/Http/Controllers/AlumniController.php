@@ -115,7 +115,15 @@ class AlumniController extends Controller
         $placements = DB::table('placements')
             ->where('alumni_id', $alumnus->id)
             ->orderByDesc('created_at')
-            ->get();
+            ->get()
+            ->map(function (object $placement): object {
+                $placement->is_current = (bool) $placement->is_current;
+                $placement->placement_secured = $placement->placement_secured === null
+                    ? null
+                    : (bool) $placement->placement_secured;
+
+                return $placement;
+            });
         $placementIds = $placements->pluck('id')->all();
         $histories = $placementIds === [] ? collect() : DB::table('status_histories as h')
             ->leftJoin('profiles as actor', 'actor.user_id', '=', 'h.changed_by')
@@ -136,7 +144,7 @@ class AlumniController extends Controller
                 'name' => $alumnus->school_name,
                 'npsn' => $alumnus->school_npsn,
             ],
-            'current_placement' => $placements->firstWhere('is_current', 1),
+            'current_placement' => $placements->firstWhere('is_current', true),
             'placements' => $placements,
             'status_histories' => $histories,
         ]]);
