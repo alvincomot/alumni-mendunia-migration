@@ -1,0 +1,62 @@
+[
+  {
+    "width": 320,
+    "height": 780,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\visual-regression\\react-detail-320.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "metrics": {
+      "documentWidth": 320,
+      "viewportWidth": 320,
+      "bodyWidth": 320
+    }
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\visual-regression\\react-detail-390.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "metrics": {
+      "documentWidth": 390,
+      "viewportWidth": 390,
+      "bodyWidth": 390
+    }
+  },
+  {
+    "width": 768,
+    "height": 900,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\visual-regression\\react-detail-768.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "metrics": {
+      "documentWidth": 768,
+      "viewportWidth": 768,
+      "bodyWidth": 768
+    }
+  },
+  {
+    "width": 1280,
+    "height": 960,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\visual-regression\\react-detail-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "metrics": {
+      "documentWidth": 1280,
+      "viewportWidth": 1280,
+      "bodyWidth": 1280
+    }
+  },
+  {
+    "width": 1440,
+    "height": 1000,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\visual-regression\\react-detail-1440.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "metrics": {
+      "documentWidth": 1440,
+      "viewportWidth": 1440,
+      "bodyWidth": 1440
+    }
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "width": 320,
+    "height": 1813,
+    "changedPixels": 20344,
+    "totalPixels": 580160,
+    "changedRatio": 0.03506618863761721
+  },
+  {
+    "width": 390,
+    "height": 1696,
+    "changedPixels": 20212,
+    "totalPixels": 661440,
+    "changedRatio": 0.030557571359458153
+  },
+  {
+    "width": 768,
+    "height": 1328,
+    "changedPixels": 20343,
+    "totalPixels": 1019904,
+    "changedRatio": 0.019945994917168676
+  },
+  {
+    "width": 1280,
+    "height": 1120,
+    "changedPixels": 11714,
+    "totalPixels": 1433600,
+    "changedRatio": 0.008171037946428572
+  },
+  {
+    "width": 1440,
+    "height": 1100,
+    "changedPixels": 14302,
+    "totalPixels": 1584000,
+    "changedRatio": 0.009029040404040404
+  }
+]

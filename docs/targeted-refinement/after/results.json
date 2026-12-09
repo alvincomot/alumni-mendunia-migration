@@ -1,0 +1,607 @@
+[
+  {
+    "phase": "after",
+    "screen": "dashboard",
+    "width": 320,
+    "height": 780,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-320.png",
+    "targetScreenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-summary-320.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [
+      "time.:11px"
+    ],
+    "metrics": {
+      "viewportWidth": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "mainWidth": 320,
+      "mainClientWidth": 320,
+      "summaryItems": 2,
+      "summary": {
+        "left": 35,
+        "right": 285,
+        "top": 1668,
+        "bottom": 1873,
+        "width": 250,
+        "height": 205
+      },
+      "formShell": null,
+      "stepCount": 0,
+      "headerStudentCtaCount": 0,
+      "tinyText": [
+        "time.:11px"
+      ],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "dashboard",
+    "width": 390,
+    "height": 844,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-390.png",
+    "targetScreenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-summary-390.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [
+      "time.:11px"
+    ],
+    "metrics": {
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "mainWidth": 390,
+      "mainClientWidth": 390,
+      "summaryItems": 2,
+      "summary": {
+        "left": 35,
+        "right": 355,
+        "top": 1188,
+        "bottom": 1393,
+        "width": 320,
+        "height": 205
+      },
+      "formShell": null,
+      "stepCount": 0,
+      "headerStudentCtaCount": 0,
+      "tinyText": [
+        "time.:11px"
+      ],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "dashboard",
+    "width": 768,
+    "height": 900,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-768.png",
+    "targetScreenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-summary-768.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [
+      "time.:11px"
+    ],
+    "metrics": {
+      "viewportWidth": 768,
+      "documentWidth": 768,
+      "bodyWidth": 768,
+      "mainWidth": 768,
+      "mainClientWidth": 768,
+      "summaryItems": 2,
+      "summary": {
+        "left": 49,
+        "right": 719,
+        "top": 1104,
+        "bottom": 1309,
+        "width": 670,
+        "height": 205
+      },
+      "formShell": null,
+      "stepCount": 0,
+      "headerStudentCtaCount": 0,
+      "tinyText": [
+        "time.:11px"
+      ],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "dashboard",
+    "width": 1280,
+    "height": 960,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-1280.png",
+    "targetScreenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-summary-1280.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [
+      "time.:11px"
+    ],
+    "metrics": {
+      "viewportWidth": 1280,
+      "documentWidth": 1280,
+      "bodyWidth": 1280,
+      "mainWidth": 992,
+      "mainClientWidth": 992,
+      "summaryItems": 2,
+      "summary": {
+        "left": 821,
+        "right": 1231,
+        "top": 748,
+        "bottom": 956,
+        "width": 410,
+        "height": 208
+      },
+      "formShell": null,
+      "stepCount": 0,
+      "headerStudentCtaCount": 0,
+      "tinyText": [
+        "time.:11px"
+      ],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "dashboard",
+    "width": 1440,
+    "height": 1000,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-1440.png",
+    "targetScreenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\dashboard-summary-1440.png",
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [
+      "time.:11px"
+    ],
+    "metrics": {
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "mainWidth": 1152,
+      "mainClientWidth": 1152,
+      "summaryItems": 2,
+      "summary": {
+        "left": 901,
+        "right": 1391,
+        "top": 748,
+        "bottom": 956,
+        "width": 490,
+        "height": 208
+      },
+      "formShell": null,
+      "stepCount": 0,
+      "headerStudentCtaCount": 0,
+      "tinyText": [
+        "time.:11px"
+      ],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-alumni",
+    "width": 320,
+    "height": 780,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-alumni-320.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "mainWidth": 320,
+      "mainClientWidth": 320,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 16,
+        "right": 304,
+        "top": 223,
+        "bottom": 767,
+        "width": 288,
+        "height": 544
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-alumni",
+    "width": 390,
+    "height": 844,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-alumni-390.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "mainWidth": 390,
+      "mainClientWidth": 390,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 16,
+        "right": 374,
+        "top": 223,
+        "bottom": 767,
+        "width": 358,
+        "height": 544
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-alumni",
+    "width": 768,
+    "height": 900,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-alumni-768.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 768,
+      "documentWidth": 768,
+      "bodyWidth": 768,
+      "mainWidth": 768,
+      "mainClientWidth": 768,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 24,
+        "right": 744,
+        "top": 213,
+        "bottom": 644,
+        "width": 720,
+        "height": 431
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-alumni",
+    "width": 1280,
+    "height": 960,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-alumni-1280.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 1280,
+      "documentWidth": 1280,
+      "bodyWidth": 1280,
+      "mainWidth": 992,
+      "mainClientWidth": 992,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 344,
+        "right": 1224,
+        "top": 213,
+        "bottom": 644,
+        "width": 880,
+        "height": 431
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-alumni",
+    "width": 1440,
+    "height": 1000,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-alumni-1440.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "mainWidth": 1152,
+      "mainClientWidth": 1152,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 424,
+        "right": 1304,
+        "top": 213,
+        "bottom": 644,
+        "width": 880,
+        "height": 431
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student",
+    "width": 320,
+    "height": 780,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-320.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "mainWidth": 320,
+      "mainClientWidth": 320,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 16,
+        "right": 304,
+        "top": 81,
+        "bottom": 803,
+        "width": 288,
+        "height": 722
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student",
+    "width": 390,
+    "height": 844,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-390.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "mainWidth": 390,
+      "mainClientWidth": 390,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 16,
+        "right": 374,
+        "top": 102,
+        "bottom": 824,
+        "width": 358,
+        "height": 722
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student",
+    "width": 768,
+    "height": 900,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-768.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 768,
+      "documentWidth": 768,
+      "bodyWidth": 768,
+      "mainWidth": 768,
+      "mainClientWidth": 768,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 24,
+        "right": 744,
+        "top": 213,
+        "bottom": 731,
+        "width": 720,
+        "height": 518
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student",
+    "width": 1280,
+    "height": 960,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-1280.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 1280,
+      "documentWidth": 1280,
+      "bodyWidth": 1280,
+      "mainWidth": 992,
+      "mainClientWidth": 992,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 344,
+        "right": 1224,
+        "top": 213,
+        "bottom": 731,
+        "width": 880,
+        "height": 518
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student",
+    "width": 1440,
+    "height": 1000,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-1440.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "mainWidth": 1152,
+      "mainClientWidth": 1152,
+      "summaryItems": 0,
+      "summary": null,
+      "formShell": {
+        "left": 424,
+        "right": 1304,
+        "top": 213,
+        "bottom": 731,
+        "width": 880,
+        "height": 518
+      },
+      "stepCount": 2,
+      "headerStudentCtaCount": 0,
+      "tinyText": [],
+      "smallTargets": [],
+      "unlabeledFields": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student-step-2",
+    "width": 320,
+    "height": 780,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-step-2-320.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 320,
+      "documentWidth": 320,
+      "bodyWidth": 320,
+      "tinyText": [],
+      "smallTargets": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student-step-2",
+    "width": 390,
+    "height": 844,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-step-2-390.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "tinyText": [],
+      "smallTargets": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student-step-2",
+    "width": 768,
+    "height": 900,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-step-2-768.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 768,
+      "documentWidth": 768,
+      "bodyWidth": 768,
+      "tinyText": [],
+      "smallTargets": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student-step-2",
+    "width": 1280,
+    "height": 960,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-step-2-1280.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 1280,
+      "documentWidth": 1280,
+      "bodyWidth": 1280,
+      "tinyText": [],
+      "smallTargets": []
+    }
+  },
+  {
+    "phase": "after",
+    "screen": "add-student-step-2",
+    "width": 1440,
+    "height": 1000,
+    "screenshot": "D:\\alvien\\project\\alumni-mendunia-migration\\docs\\targeted-refinement\\after\\add-student-step-2-1440.png",
+    "targetScreenshot": null,
+    "errors": [],
+    "horizontalOverflow": false,
+    "accessibilityIssues": [],
+    "metrics": {
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "tinyText": [],
+      "smallTargets": []
+    }
+  }
+]
