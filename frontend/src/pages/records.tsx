@@ -162,8 +162,8 @@ export function RecordsPage({ kind }: { kind: Kind }) {
         </label>
       </>}
       <div className="flex flex-wrap gap-2 sm:col-span-2 xl:col-span-1 xl:flex-nowrap">
-        <button className="primary-button flex-1 xl:flex-none" type="submit">Terapkan</button>
-        <button className="outline-button flex-1 !border-[#7a8794] xl:flex-none" type="button" disabled={!hasFilters} onClick={() => setParams({})}>Reset</button>
+        <button className="outline-button flex-1 xl:flex-none" type="submit">Terapkan</button>
+        <button className="outline-button flex-1 xl:flex-none" type="button" disabled={!hasFilters} onClick={() => setParams({})}>Reset</button>
         {headerAction}
       </div>
     </form>
