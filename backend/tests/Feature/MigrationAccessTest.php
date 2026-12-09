@@ -66,6 +66,37 @@ class MigrationAccessTest extends TestCase
         $this->getJson('/api/active-students/'.$this->otherStudentId)->assertNotFound();
     }
 
+    public function test_alumni_detail_returns_placement_flags_as_booleans(): void
+    {
+        $this->actingAs($this->schoolUser);
+
+        DB::table('placements')->where('id', $this->ownPlacementId)->update([
+            'placement_secured' => true,
+            'placement_provider_name' => 'LKP Fiktif',
+            'work_sector' => 'Manufaktur',
+            'planned_departure' => '2026-12-15',
+        ]);
+
+        $this->getJson('/api/alumni/'.$this->ownAlumniId)
+            ->assertOk()
+            ->assertJsonPath('data.current_placement.placement_secured', true)
+            ->assertJsonPath('data.current_placement.is_current', true)
+            ->assertJsonPath('data.placements.0.placement_secured', true);
+
+        DB::table('placements')->where('id', $this->ownPlacementId)->update([
+            'placement_secured' => false,
+            'placement_provider_name' => null,
+            'work_sector' => null,
+            'planned_departure' => null,
+        ]);
+
+        $this->getJson('/api/alumni/'.$this->ownAlumniId)
+            ->assertOk()
+            ->assertJsonPath('data.current_placement.placement_secured', false)
+            ->assertJsonPath('data.current_placement.is_current', true)
+            ->assertJsonPath('data.placements.0.placement_secured', false);
+    }
+
     public function test_dinas_roles_can_read_records_across_schools(): void
     {
         foreach ([$this->adminUser, $this->viewerUser] as $user) {
