@@ -433,6 +433,38 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; backgr
 .registration-page .form-two { gap: 20px; }
 .registration-page .form-actions { margin: 4px -32px 0; padding: 20px 32px; background: var(--surface-subtle); }
 .registration-page .saved-notice { margin: 24px 32px 0; }
+.registration-workspace { display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(268px, 1fr); align-items: start; gap: 24px; }
+.registration-workspace > .student-form-shell { min-width: 0; }
+.registration-page .form-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--surface-subtle); }
+.registration-page .form-step { min-width: 0; align-items: center; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px; }
+.registration-page .form-step + .form-step { margin-left: 0; }
+.registration-page .form-step.current { border-color: var(--line); background: var(--surface); box-shadow: 0 1px 3px rgba(23, 50, 77, .08); }
+.registration-page .form-step.complete { background: rgba(255, 255, 255, .55); }
+.registration-page .form-step-number { width: 30px; height: 30px; font-size: 13px; }
+.registration-page .form-step.current .form-step-number { border-color: var(--nav); background: var(--nav); color: white; }
+.registration-page .form-step.complete .form-step-number { border-color: rgba(8, 126, 139, .4); background: var(--surface-selected); color: var(--accent-teal); }
+.registration-page .form-step-copy small { font-size: 11px; line-height: 16px; }
+.registration-page .form-step-copy b { font-size: 13px; line-height: 18px; }
+.registration-summary { position: sticky; top: 24px; min-width: 0; }
+.summary-card { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-form); }
+.summary-heading { display: flex; align-items: flex-start; gap: 12px; padding: 20px; border-bottom: 1px solid var(--line); }
+.summary-heading-icon { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--surface-selected); color: var(--accent-teal); }
+.summary-heading h2 { color: var(--nav); font-size: 15px; line-height: 22px; }
+.summary-heading p { margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 18px; }
+.summary-body { padding: 2px 20px 18px; }
+.summary-group { padding-top: 14px; }
+.summary-group + .summary-group { margin-top: 14px; border-top: 1px solid var(--line); }
+.summary-group h3 { display: flex; align-items: center; gap: 7px; color: var(--accent-teal); font-size: 11px; font-weight: 700; line-height: 18px; letter-spacing: .08em; text-transform: uppercase; }
+.summary-group dl { margin: 4px 0 0; }
+.summary-row { padding: 7px 0; }
+.summary-row + .summary-row { border-top: 1px solid var(--surface-subtle); }
+.summary-row dt { color: var(--muted); font-size: 12px; line-height: 18px; }
+.summary-row dd { margin-top: 1px; overflow-wrap: anywhere; color: var(--nav); font-size: 13px; font-weight: 600; line-height: 19px; }
+.summary-empty { color: #7c8a99; font-weight: 500; }
+.summary-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--surface-subtle); color: var(--muted); font-size: 11px; line-height: 16px; }
+.summary-step { font-weight: 600; }
+.summary-live { display: inline-flex; align-items: center; gap: 5px; }
+.summary-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-teal); }
 .form-section { display: grid; gap: 18px; }
 .form-fields { display: grid; gap: 16px; }
 .management-filters { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(160px, 1fr) auto auto; gap: 10px; align-items: end; margin-bottom: 20px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: white; box-shadow: var(--shadow-surface); }
@@ -648,8 +680,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; backgr
   .status-rail li { border-left: 0; border-top: 1px solid var(--line); }
   .status-rail li:first-child { border-top: 0; }
   .monitor-bar { grid-template-columns: 72px 1fr 28px; }
-  .registration-page .form-step:not(.current) { max-width: 28px; flex: 0 0 28px; padding-inline: 0; }
-  .registration-page .form-step:not(.current) .form-step-copy { display: none; }
+  .registration-page .form-step:not(.current) { max-width: none; padding: 8px 9px; }
+  .registration-page .form-step:not(.current) .form-step-copy { display: grid; }
   .registration-page .form-step.current { flex: 1 1 auto; }
 }
 
@@ -696,5 +728,36 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; backgr
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+@media (max-width: 1180px) {
+  .registration-workspace { grid-template-columns: minmax(0, 1fr); }
+  .registration-summary { position: static; }
+}
+
+@media (max-width: 560px) {
+  .registration-page input[type="date"] { max-width: none; }
+  .registration-page .form-steps { gap: 8px; padding: 12px; }
+  .registration-page .form-step { gap: 9px; padding: 9px 10px; }
+  .registration-page .form-step-copy small { display: none; }
+  .registration-page .form-step-copy b { font-size: 12px; }
+  .summary-heading { padding: 16px; }
+  .summary-body { padding: 2px 16px 16px; }
+  .summary-footer { padding: 11px 16px; }
+}
+
+@media (max-width: 390px) {
+  .registration-page .form-step:not(.current) { max-width: none; padding: 8px 9px; }
+  .registration-page .form-step:not(.current) .form-step-copy { display: grid; }
+  .registration-page .form-step-copy b { font-size: 11px; line-height: 15px; }
+  .registration-page .form-step-number { width: 26px; height: 26px; }
+}
+
+@media (max-width: 359px) {
+  .registration-page .form-steps { display: flex; }
+  .registration-page .form-step { flex: none; }
+  .registration-page .form-step.current { flex: 1 1 auto; }
+  .registration-page .form-step.upcoming .form-step-copy,
+  .registration-page .form-step.complete .form-step-copy { display: none !important; }
 }
 }
